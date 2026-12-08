@@ -14,6 +14,7 @@ const GEO = {
   xiangqi: { w: 940, h: 1040, cols: 9, rows: 10, cell: 100, ox: 70, oy: 70, grid: 'points' },
   caro: null, // depends on board size
   connect4: { w: 760, h: 760, cols: C4C, rows: C4R, cell: 100, ox: 30, oy: 130, grid: 'squares' },
+  oanquan: { w: 1000, h: 470, cols: 5, rows: 2, cell: 132, ox: 170, oy: 95, grid: 'custom' },
 };
 function geo(gameId, s) {
   if (gameId !== 'caro') return GEO[gameId];
@@ -36,6 +37,7 @@ export function createBoard(container, gameId) {
 
   // Center of cell i in SVG units, after flipping.
   function center(i) {
+    if (gameId === 'oanquan') return oqCenter(i);
     const r0 = Math.floor(i / g.cols), c0 = i % g.cols;
     const r = view.flip ? g.rows - 1 - r0 : r0, c = view.flip ? g.cols - 1 - c0 : c0;
     if (g.grid === 'points') return [g.ox + c * g.cell, g.oy + r * g.cell];
@@ -43,6 +45,7 @@ export function createBoard(container, gameId) {
   }
   // Cell index under an SVG point, or -1.
   function cellAt(x, y) {
+    if (g.grid === 'custom') return -1;
     let c, r;
     if (g.grid === 'points') { c = Math.round((x - g.ox) / g.cell); r = Math.round((y - g.oy) / g.cell); }
     else { c = Math.floor((x - g.ox) / g.cell); r = Math.floor((y - g.oy) / g.cell); }
@@ -60,6 +63,9 @@ export function createBoard(container, gameId) {
 
   svg.addEventListener('click', (e) => {
     if (!view) return;
+    // Drawn tap targets (Ô ăn quan squares and arrows) carry their own number.
+    const hit = e.target.closest && e.target.closest('[data-tap]');
+    if (hit) { cursor = -1; const n = Number(hit.dataset.tap); taps.forEach((f) => f(n)); return; }
     const { x, y } = svgPoint(e);
     const i = cellAt(x, y);
     if (i >= 0) { cursor = -1; taps.forEach((f) => f(i)); }
@@ -123,6 +129,7 @@ export function createBoard(container, gameId) {
     if (gameId === 'chess') parts.push(chessBoard(v));
     else if (gameId === 'xiangqi') parts.push(xiangqiBoard(v));
     else if (gameId === 'caro') parts.push(caroBoard(v));
+    else if (gameId === 'oanquan') parts.push(oanquanBoard(v));
     else parts.push(connect4Board(v));
     parts.push('<g class="ghost"></g><g class="cursor"></g>');
     svg.innerHTML = parts.join('');
@@ -140,6 +147,85 @@ export function createBoard(container, gameId) {
       requestAnimationFrame(() => { moving.style.transition = ''; moving.style.transform = to; });
     }
     wrap.setAttribute('aria-label', v.label || '');
+  }
+
+  // ---------- Ô ăn quan ----------
+  // Bottom row: the player at the bottom (squares 1-5, or 7-11 when flipped), top row the other side.
+  function oqSlot(i) {
+    const f = view.flip;
+    if (i === 0 || i === 6) return { mand: (i === 0) !== f ? 'L' : 'R' };
+    let row, col;
+    if (i <= 5) { row = 1; col = i - 1; } else { row = 0; col = 11 - i; }
+    if (f) { row = 1 - row; col = 4 - col; }
+    return { row, col };
+  }
+  function oqCenter(i) {
+    const sl = oqSlot(i);
+    if (sl.mand) return [sl.mand === 'L' ? 105 : 895, 235];
+    return [g.ox + sl.col * g.cell + g.cell / 2, g.oy + sl.row * 140 + 70];
+  }
+  // Pebbles placed in a loose spiral, with steady positions so they do not jump between frames.
+  function pebbles(i, n, cx, cy, spread) {
+    const out = [];
+    const shown = Math.min(n, 24);
+    for (let k = 0; k < shown; k++) {
+      const a = k * 2.4 + i, r = Math.min(spread, 9 + 7.2 * Math.sqrt(k));
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.9;
+      out.push(`<circle class="peb peb${(k + i) % 5}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5"/><circle class="peb-hi" cx="${(x - 3).toFixed(1)}" cy="${(y - 3).toFixed(1)}" r="3"/>`);
+    }
+    return out.join('');
+  }
+  function oanquanBoard(v) {
+    const st = v.frame || v.s;
+    const out = [`<rect class="frame oq-frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="40"/>`,
+      `<path class="oq-mat" d="M170 95 H830 A140 140 0 0 1 830 375 H170 A140 140 0 0 1 170 95 Z"/>`];
+    // Squares
+    const mine = v.turn === 0 ? [1, 2, 3, 4, 5] : [7, 8, 9, 10, 11];
+    for (let i = 0; i < 12; i++) {
+      const [cx, cy] = oqCenter(i);
+      const sl = oqSlot(i);
+      const n = st.small[i], big = st.big[i];
+      const active = v.frame && v.frame.at === i;
+      const selected = v.selected === i;
+      const hinted = v.hint && v.hint.c === i;
+      const lastSq = v.last && v.last.cell === i;
+      const canTap = v.canPlay && mine.includes(i) && n > 0;
+      let shape;
+      if (sl.mand) {
+        const left = sl.mand === 'L';
+        shape = `<path class="oq-sq oq-mand${active ? ' hot' : ''}" d="${left ? 'M170 99 A136 136 0 0 0 170 371 Z' : 'M830 99 A136 136 0 0 1 830 371 Z'}"/>`;
+      } else {
+        const x = g.ox + sl.col * g.cell, y = g.oy + sl.row * 140;
+        shape = `<rect class="oq-sq${sl.row === 1 ? ' near' : ' far'}${active ? ' hot' : ''}${selected ? ' sel' : ''}${hinted ? ' hint' : ''}${lastSq ? ' last' : ''}${canTap ? ' can' : ''}" x="${x + 5}" y="${y + 5}" width="${g.cell - 10}" height="130" rx="22"/>`;
+      }
+      out.push(`<g${canTap ? ` data-tap="${i}" class="tap"` : ''}>${shape}`);
+      if (big) {
+        out.push(`<g class="oq-big"><ellipse cx="${cx}" cy="${cy - 18}" rx="40" ry="32" fill="url(#gBig)" stroke="#7a3d00" stroke-width="3"/><ellipse cx="${cx - 12}" cy="${cy - 30}" rx="12" ry="7" fill="#fff" opacity=".55"/></g>`);
+        out.push(pebbles(i, n, cx, cy + 50, 34));
+      } else out.push(pebbles(i, n, cx, cy, sl.mand ? 44 : 46));
+      const total = n + (big ? 10 : 0);
+      out.push(`<text class="oq-count${total ? '' : ' zero'}" x="${sl.mand ? cx : cx + 46}" y="${sl.mand ? cy - 84 : cy + 56}" text-anchor="middle">${total}</text>`);
+      out.push('</g>');
+      if (active && v.frame.hand > 0) out.push(`<g class="oq-hand"><circle cx="${cx}" cy="${cy - 62}" r="22"/><text x="${cx}" y="${cy - 55}" text-anchor="middle">${v.frame.hand}</text></g>`);
+      if (active && v.frame.kind === 'capture') out.push(`<circle class="oq-cap" cx="${cx}" cy="${cy}" r="62"/>`);
+    }
+    // Direction arrows for the chosen square. Along the bottom row, going right is +1; along the top row it is -1.
+    // A tap on an arrow sends 100 + square * 2 + (direction +1 ? 1 : 0).
+    const dirOf = (sq, right) => ((oqSlot(sq).row === 1) === right ? 1 : -1);
+    if (v.selected >= 0 && v.canPlay) {
+      const [cx, cy] = oqCenter(v.selected);
+      const ay = oqSlot(v.selected).row === 1 ? cy + 92 : cy - 92;
+      const code = (right) => 100 + v.selected * 2 + (dirOf(v.selected, right) === 1 ? 1 : 0);
+      out.push(`<g class="oq-arrows">
+        <g data-tap="${code(false)}" class="tap"><circle cx="${cx - 52}" cy="${ay}" r="30"/><path d="M${cx - 42} ${ay - 12} L${cx - 62} ${ay} L${cx - 42} ${ay + 12} Z"/></g>
+        <g data-tap="${code(true)}" class="tap"><circle cx="${cx + 52}" cy="${ay}" r="30"/><path d="M${cx + 42} ${ay - 12} L${cx + 62} ${ay} L${cx + 42} ${ay + 12} Z"/></g></g>`);
+    }
+    if (v.hint && v.hint.c >= 0) {
+      const [cx, cy] = oqCenter(v.hint.c);
+      const right = dirOf(v.hint.c, true) === v.hint.d;
+      out.push(`<path class="oq-hint-arrow" d="M${cx + (right ? 20 : -20)} ${cy - 70} l${right ? 30 : -30} 0 m${right ? -12 : 12} -12 l${right ? 12 : -12} 12 l${right ? -12 : 12} 12"/>`);
+    }
+    return out.join('');
   }
 
   // ---------- Chess ----------

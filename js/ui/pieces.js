@@ -10,6 +10,10 @@ export const DEFS = `
   <radialGradient id="gWood" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff4d6"/><stop offset=".7" stop-color="#f3cf8e"/><stop offset="1" stop-color="#d9a55a"/></radialGradient>
   <radialGradient id="gRed" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".55" stop-color="#ef3b4f"/><stop offset="1" stop-color="#b0122d"/></radialGradient>
   <radialGradient id="gYel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#e0a100"/></radialGradient>
+  <radialGradient id="gBig" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#ffb627"/><stop offset="1" stop-color="#c26a00"/></radialGradient>
+  <linearGradient id="gPaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde8b8"/><stop offset=".5" stop-color="#f6d79a"/><stop offset="1" stop-color="#eec680"/></linearGradient>
+  <linearGradient id="gCaro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7fffc"/><stop offset="1" stop-color="#e3f7f1"/></linearGradient>
+  <radialGradient id="gMat" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#c8955a"/><stop offset=".7" stop-color="#a8733c"/><stop offset="1" stop-color="#8a5a2b"/></radialGradient>
   <filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1b1140" flood-opacity=".35"/></filter>
 </defs>`;
 
