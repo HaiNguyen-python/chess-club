@@ -27,4 +27,5 @@ export const REASONS = {
   full: ['Hòa: bàn cờ đã đầy', 'Draw: the board is full'],
   resign: ['Đã xin thua', 'Resigned'],
   left: ['Người chơi kia đã rời phòng', 'The other player left'],
+  mandarins: ['Hết quan, dân rải về nhà: đếm điểm!', 'Both mandarins are taken: count the points!'],
 };

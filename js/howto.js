@@ -36,4 +36,23 @@ export const HOWTO = {
       ['Nhìn trước một nước: bạn sắp nối được 4 chưa?', 'Look one move ahead: is your friend about to connect 4?'],
     ],
   },
+  oanquan: {
+    goal: ['Ăn được nhiều sỏi hơn bạn. Mỗi viên sỏi 1 điểm, mỗi viên quan to 10 điểm.', 'Capture more stones than your friend. Small stones are 1 point, each big mandarin stone is 10.'],
+    steps: [
+      ['Chạm vào một ô của mình có sỏi, rồi chọn mũi tên ◀ hoặc ▶ để rải.', 'Tap one of your squares with stones, then pick the ◀ or ▶ arrow to sow.'],
+      ['Sỏi được rải lần lượt, mỗi ô một viên. Nếu ô kế tiếp có sỏi, bốc lên rải tiếp.', 'Stones are dropped one per square. If the next square has stones, pick them up and keep going.'],
+      ['Gặp một ô trống mà ô sau đó có sỏi: ăn hết ô đó! Cứ "trống, đầy" thì ăn tiếp.', 'An empty square followed by a full one: capture it! Keep going while it is "empty, full".'],
+      ['Gặp ô quan còn sỏi, hoặc hai ô trống liền nhau: hết lượt.', 'A mandarin square with stones, or two empty squares in a row: your turn ends.'],
+      ['Hết sỏi bên mình thì lấy 5 viên đã ăn rải lại. Hết cả hai quan thì đếm điểm.', 'If your side is empty, put back 5 of your stones. When both mandarins are taken, count the points.'],
+    ],
+  },
+  loto: {
+    goal: ['Dò số trên vé. Hàng nào đủ 5 số được gọi thì bấm "KINH!" để thắng.', 'Mark the called numbers. Fill a whole row of 5 and press "KINH!" to win.'],
+    steps: [
+      ['Người gọi số rút từng số từ 1 đến 90 và hô to.', 'The caller draws numbers from 1 to 90 and calls them out.'],
+      ['Chạm vào số trên vé của bạn khi nghe gọi để đánh dấu (hoặc bật tự đánh dấu).', 'Tap a number on your ticket when it is called (or turn on auto-mark).'],
+      ['Hàng còn thiếu 1 số là đang "chờ". Hồi hộp lắm!', 'A row missing just one number is "waiting". So exciting!'],
+      ['Đủ 5 số một hàng: bấm KINH! thật nhanh trước các bạn khác.', 'Five in a row: press KINH! before everyone else.'],
+    ],
+  },
 };

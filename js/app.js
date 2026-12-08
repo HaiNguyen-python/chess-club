@@ -13,6 +13,7 @@ import { account } from './account.js';
 import { api } from './net/api.js';
 import { COUNTRIES, countryName, flag, isCountry } from './countries.js';
 import { tierOf, challengeFor, LEVEL_STARS } from './rank.js';
+import { createLoto } from './loto-ui.js';
 
 const app = document.getElementById('app');
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -85,6 +86,7 @@ function think(gameId, options, moves, level) {
 function lastMove(gameId, s) {
   const h = s.history[s.history.length - 1];
   if (h === undefined) return null;
+  if (gameId === 'oanquan') return { cell: h.m.c };
   return gameId === 'chess' || gameId === 'xiangqi' ? { from: h.u.m.from, to: h.u.m.to } : h;
 }
 function checkSquare(gameId, s) {
@@ -93,10 +95,12 @@ function checkSquare(gameId, s) {
   return s.board.indexOf(s.turn === 0 ? 'K' : 'k');
 }
 function moveLabels(gameId, s) {
-  if (gameId === 'chess' || gameId === 'xiangqi') return s.history.map((h) => h.note);
+  if (gameId === 'chess' || gameId === 'xiangqi' || gameId === 'oanquan') return s.history.map((h) => h.note);
   if (gameId === 'caro') return s.history.map((i) => 'ABCDEFGHJKLMNOPQRST'[i % s.size] + (s.size - Math.floor(i / s.size)));
   return s.history.map((i) => t('Cột ', 'Col ') + ((i % 7) + 1));
 }
+/** The cell to sparkle at after a move. */
+const pointCell = (last) => (last === null || last === undefined ? -1 : typeof last === 'object' ? (last.to ?? last.cell ?? -1) : last);
 function capturedAt(gameId, s) {
   const h = s.history[s.history.length - 1];
   return h && (gameId === 'chess' || gameId === 'xiangqi') ? !!h.u.captured : false;
@@ -119,12 +123,14 @@ function route() {
   if (page === 'room') return roomScreen(arg);
   if (page === 'rank') return rankScreen(arg);
   if (page === 'quick' && GAMES[arg]) return quickScreen(arg);
+  if (page === 'loto') return loto.route(arg);
   return lobby();
 }
 addEventListener('hashchange', route);
 onLang(() => { document.title = t('Câu lạc bộ Cờ · HaiEduTech', 'Game Club · HaiEduTech'); refresh(); });
 // Redraw the current screen without leaving it (a game in progress or a live room stays as it is).
 function refresh() {
+  if (location.hash.startsWith('#/loto')) return loto.redraw();
   if (R && R.room) {
     if (R.room.state.status === 'lobby') return roomLobby();
     playScreen({ online: R.room, reactions: R.reactions, onTap: tapRoom });
@@ -162,7 +168,8 @@ function lobby() {
   const cards = CATALOG.map((c) => {
     const st = c.soon ? null : stats(c.id);
     const badge = st && st.w ? `<span class="wins">🏆 ${st.w}</span>` : '';
-    return `<${c.soon ? 'div' : 'a href="#/play/' + c.id + '"'} class="game-card c-${c.color}${c.soon ? ' soon' : ''}">
+    const href = c.id === 'loto' ? '#/loto' : `#/play/${c.id}`;
+    return `<${c.soon ? 'div' : `a href="${href}"`} class="game-card c-${c.color}${c.soon ? ' soon' : ''}">${c.isNew ? `<span class="new-pill">${t('Mới!', 'New!')}</span>` : ''}
       <span class="gc-icon" aria-hidden="true">${c.icon}</span>
       <span class="gc-name">${t(c.vi, c.en)}</span>
       <span class="gc-tag">${t(c.tagVi, c.tagEn)}</span>
@@ -183,6 +190,7 @@ function lobby() {
         </div>
       </div>
     </section>
+    ${resumeCard()}
     ${competeBand()}
     <h2 class="section-title">${t('Chọn trò chơi', 'Pick a game')}</h2>
     <section class="games">${cards}</section>
@@ -206,6 +214,14 @@ function lobby() {
     else { sound.wrong(); e.target.code.classList.add('shake'); setTimeout(() => e.target.code.classList.remove('shake'), 500); }
   });
 }
+function resumeCard() {
+  const r = readResume();
+  if (!r) return '';
+  const c = info(r.gameId);
+  return `<section class="resume-card c-${c.color}"><span class="gc-icon" aria-hidden="true">${c.icon}</span>
+    <div><b>${t('Ván đang chơi dở', 'Unfinished game')}: ${t(c.vi, c.en)}</b><small>${r.moves.length} ${t('nước', 'moves')} · ${r.mode === 'ai' ? `${BOTS[r.level].avatar} ${t(BOTS[r.level].vi, BOTS[r.level].en)}` : t('hai người', 'two players')}</small></div>
+    <button class="btn primary" data-act="resume">▶ ${t('Chơi tiếp', 'Continue')}</button><button class="btn small ghost" data-act="resume-drop" aria-label="${t('Bỏ ván này', 'Discard')}">✕</button></section>`;
+}
 // The competitive part of the lobby: quick match, today's challenge and the player's own standing.
 function competeBand() {
   const ch = challengeFor();
@@ -225,7 +241,7 @@ function competeBand() {
     <div class="cmp-card quick-card">
       <h3>⚡ ${t('Ghép trận nhanh', 'Quick match')}</h3>
       <p>${t('Gặp một bạn bất kỳ đang chờ, chơi ván tính điểm và leo hạng!', 'Meet any player who is waiting, play a rated game and climb the ranks!')}</p>
-      <div class="quick-btns">${CATALOG.filter((c) => !c.soon).map((c) => `<a class="qbtn c-${c.color}" href="#/quick/${c.id}"><span aria-hidden="true">${c.icon}</span>${t(c.vi, c.en)}</a>`).join('')}</div>
+      <div class="quick-btns">${CATALOG.filter((c) => GAMES[c.id]).map((c) => `<a class="qbtn c-${c.color}" href="#/quick/${c.id}"><span aria-hidden="true">${c.icon}</span>${t(c.vi, c.en)}</a>`).join('')}</div>
       <p class="online-now" id="onlineNow"></p>
     </div>
     <div class="cmp-card challenge-card c-${info(ch.game).color}">
@@ -331,7 +347,28 @@ ACTIONS.start = async (el) => {
 
 // ---------- Playing on this device ----------
 let G = null; // the game on this device
-function startLocal(gameId, { mode, level, human, options }) {
+// An unfinished game on this device is kept, so a reload (or a tired parent closing the tab) does not lose it.
+function saveResume() {
+  if (!G) return;
+  if (G.over || !G.moves.length) { store.set('gc.resume', ''); return; }
+  store.set('gc.resume', JSON.stringify({ gameId: G.gameId, mode: G.mode, level: G.level, human: G.human, options: G.options, moves: G.moves, at: Date.now() }));
+}
+function readResume() {
+  try {
+    const r = JSON.parse(store.get('gc.resume', '') || 'null');
+    if (r && GAMES[r.gameId] && Array.isArray(r.moves) && r.moves.length && Date.now() - r.at < 14 * 864e5) return r;
+  } catch { /* ignore */ }
+  return null;
+}
+ACTIONS.resume = () => {
+  const r = readResume();
+  if (!r) return;
+  history.replaceState(null, '', `#/play/${r.gameId}`);
+  startLocal(r.gameId, r, r.moves);
+};
+ACTIONS['resume-drop'] = () => { store.set('gc.resume', ''); route(); };
+
+function startLocal(gameId, { mode, level, human, options }, replayMoves = null) {
   const game = GAMES[gameId];
   G = {
     gameId, game, mode, level, human, options, s: game.create(options), moves: [], selected: -1, hint: null, anim: null,
@@ -343,8 +380,15 @@ function startLocal(gameId, { mode, level, human, options }) {
   G.players = mode === 'ai'
     ? (human === 0 ? [me, { avatar: bot.avatar, name: t(bot.vi, bot.en), bot: true }] : [{ avatar: bot.avatar, name: t(bot.vi, bot.en), bot: true }, me])
     : [me, friend];
+  if (replayMoves) {
+    for (const m of replayMoves) { if (!game.play(G.s, m)) break; G.moves.push(game.encode(m)); }
+    G.s.trace = null;
+    const r = game.result(G.s);
+    if (r) G.over = r;
+  }
+  else saveResume();
   playScreen();
-  if (mode === 'ai' && G.game.turn(G.s) !== human) aiTurn();
+  if (!G.over && mode === 'ai' && G.game.turn(G.s) !== human) aiTurn();
 }
 
 let board = null;
@@ -385,11 +429,11 @@ function targetsFor(gameId, s, from) {
     .filter((x, i, a) => a.findIndex((y) => y.to === x.to) === i);
 }
 function canPlayLocal() {
-  if (!G || G.over || G.thinking) return false;
+  if (!G || G.over || G.thinking || G.animating) return false;
   return G.mode === 'local' || G.game.turn(G.s) === G.human;
 }
 function updateLocal() {
-  if (!G || !board) return;
+  if (!G || !board || !document.querySelector('.play #pTop')) return;
   const { gameId, s } = G;
   board.render(viewFor(gameId, s, {
     flip: G.flip, selected: G.selected, targets: targetsFor(gameId, s, G.selected), hint: G.hint, anim: G.anim, canPlay: canPlayLocal(),
@@ -398,8 +442,8 @@ function updateLocal() {
   G.anim = null;
   const turn = G.game.turn(s);
   const topSide = G.flip ? 0 : 1, bottomSide = 1 - topSide;
-  $('#pTop').innerHTML = pcard(gameId, topSide, G.players[topSide], turn === topSide && !G.over, G.thinking && turn === topSide);
-  $('#pBottom').innerHTML = pcard(gameId, bottomSide, G.players[bottomSide], turn === bottomSide && !G.over, G.thinking && turn === bottomSide);
+  $('#pTop').innerHTML = pcard(gameId, topSide, G.players[topSide], turn === topSide && !G.over, G.thinking && turn === topSide, sideExtra(gameId, s, topSide));
+  $('#pBottom').innerHTML = pcard(gameId, bottomSide, G.players[bottomSide], turn === bottomSide && !G.over, G.thinking && turn === bottomSide, sideExtra(gameId, s, bottomSide));
   let msg;
   if (G.over) msg = resultLine(gameId, G.over, G.players);
   else if (G.thinking) msg = `💭 ${esc(G.players[turn].name)} ${t('đang suy nghĩ…', 'is thinking…')}`;
@@ -427,6 +471,26 @@ function renderMoves(gameId, s) {
   } else ol.innerHTML = list.map((m, i) => `<li class="${i % 2 ? 'p1' : 'p0'}"><span>${esc(m)}</span></li>`).join('');
   ol.scrollTop = ol.scrollHeight;
 }
+/** Extra facts on a player card: points in Ô ăn quan, captured pieces in chess and xiangqi. */
+const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, h: 4, e: 2, a: 2, c: 4.5 };
+function sideExtra(gameId, s, side) {
+  if (gameId === 'oanquan') return `<span class="score-chip" title="${t('Điểm', 'Points')}">🪨 ${s.score[side]}</span>`;
+  if (gameId !== 'chess' && gameId !== 'xiangqi') return '';
+  // Pieces this side has captured, from the move history.
+  const took = [];
+  for (const h of s.history) {
+    const cap = h.u && h.u.captured;
+    if (!cap) continue;
+    const capturedSide = cap === cap.toUpperCase() ? 0 : 1;
+    if (capturedSide !== side) took.push(cap);
+  }
+  if (!took.length) return '';
+  const glyph = gameId === 'chess'
+    ? (p) => ({ p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' })[p.toLowerCase()]
+    : (p) => ({ K: '帥', A: '仕', E: '相', H: '傌', R: '俥', C: '炮', P: '兵', k: '將', a: '士', e: '象', h: '馬', r: '車', c: '砲', p: '卒' })[p];
+  took.sort((a, b) => (PIECE_VALUE[b.toLowerCase()] || 0) - (PIECE_VALUE[a.toLowerCase()] || 0));
+  return `<span class="taken ${gameId}" aria-label="${t('Quân đã ăn', 'Captured')}">${took.map((p) => `<i class="tk-${p === p.toUpperCase() ? 'w' : 'b'}">${glyph(p)}</i>`).join('')}</span>`;
+}
 function pcard(gameId, side, p, active, thinking, extra = '') {
   if (!p) return `<div class="seat-empty">${t('Chỗ trống', 'Empty seat')}</div>`;
   return `<div class="pc-inner${active ? ' active' : ''}">${avatarHtml(p.avatar, 'big')}
@@ -434,7 +498,7 @@ function pcard(gameId, side, p, active, thinking, extra = '') {
     ${thinking ? `<span class="bubble">💭</span>` : active ? `<span class="turn-dot" aria-label="${t('Đang đến lượt', 'Their turn')}"></span>` : ''}${extra}</div>`;
 }
 function resultLine(gameId, r, players) {
-  const why = REASONS[r.reason] ? t(...REASONS[r.reason]) : '';
+  const why = (REASONS[r.reason] ? t(...REASONS[r.reason]) : '') + (r.score ? ` (${r.score[0]} – ${r.score[1]})` : '');
   if (r.winner === null || r.winner === undefined) return `🤝 ${t('Hòa!', 'Draw!')} ${why}`;
   return `🏆 ${esc(players[r.winner] ? players[r.winner].name : sideName(gameId, r.winner))} ${t('thắng!', 'wins!')} ${why}`;
 }
@@ -453,6 +517,11 @@ function tapLocal(i) {
  */
 function pickMove(gameId, s, selected, i, select) {
   const game = GAMES[gameId];
+  if (gameId === 'oanquan') {
+    if (i >= 100) { const c = (i - 100) >> 1, d = (i - 100) & 1 ? 1 : -1; return { c, d }; }
+    if (game.moves(s).some((m) => m.c === i)) { sound.pick(); select(i === selected ? -1 : i); return undefined; }
+    sound.wrong(); select(-1); return undefined;
+  }
   if (gameId === 'caro') { if (s.board[i] < 0) return i; sound.wrong(); return undefined; }
   if (gameId === 'connect4') {
     const col = i % 7;
@@ -502,15 +571,40 @@ function playLocal(m) {
   const { game, gameId, s } = G;
   if (!game.play(s, m)) { sound.wrong(); return; }
   G.moves.push(game.encode(m));
+  saveResume();
   G.selected = -1; G.hint = null;
   const last = lastMove(gameId, s);
   if (last && typeof last === 'object') G.anim = last;
   const r = game.result(s);
   if (r) G.over = r;
   updateLocal();
-  feedback(gameId, s, board.point(last && typeof last === 'object' ? last.to : last));
-  if (G.over) return finishLocal();
-  if (G.mode === 'ai' && game.turn(s) !== G.human) aiTurn();
+  const after = () => {
+    feedback(gameId, s, board.point(pointCell(last)));
+    if (G.over) return finishLocal();
+    if (G.mode === 'ai' && game.turn(s) !== G.human) aiTurn();
+  };
+  if (gameId === 'oanquan' && s.trace) {
+    const g = G;
+    G.animating = true;
+    updateLocal();
+    return animateSow(s.trace, (frame) => { if (G === g && board) board.render(viewFor(gameId, s, { flip: G.flip, frame, canPlay: false, last: null })); },
+      () => { if (G !== g) return; G.animating = false; updateLocal(); after(); });
+  }
+  after();
+}
+
+/** Shows Ô ăn quan sowing stone by stone, then calls done(). */
+function animateSow(trace, draw, done) {
+  const step = calm() ? 70 : 190;
+  let k = 0;
+  const tick = () => {
+    if (k >= trace.length) { done(); return; }
+    const f = trace[k++];
+    draw(f);
+    if (f.kind === 'capture') sound.capture(); else if (f.kind === 'drop') sound.pick();
+    setTimeout(tick, f.kind === 'capture' ? step * 3 : f.kind === 'pick' ? step * 1.6 : step);
+  };
+  tick();
 }
 
 async function aiTurn() {
@@ -529,6 +623,7 @@ async function aiTurn() {
 }
 
 function finishLocal() {
+  saveResume();
   const r = G.over;
   let outcome = null;
   if (G.mode === 'ai') outcome = r.winner === null || r.winner === undefined ? 'd' : r.winner === G.human ? 'w' : 'l';
@@ -572,7 +667,7 @@ function setReward(html) { const el = document.querySelector('.result .reward');
 
 function showResult({ gameId, r, players, outcome, buttons }) {
   closeResult();
-  const why = REASONS[r.reason] ? t(...REASONS[r.reason]) : '';
+  const why = (REASONS[r.reason] ? t(...REASONS[r.reason]) : '') + (r.score ? ` (${r.score[0]} – ${r.score[1]})` : '');
   let big, title;
   if (r.winner === null || r.winner === undefined) { big = '🤝'; title = t('Hòa rồi!', "It's a draw!"); }
   else if (outcome === 'w') { big = '🏆'; title = t('Bạn thắng rồi!', 'You won!'); }
@@ -612,6 +707,7 @@ ACTIONS.undo = () => {
   back();
   if (G.mode === 'ai') while (s.history.length && game.turn(s) !== G.human) back();
   G.over = null; G.selected = -1; G.hint = null;
+  saveResume();
   sound.pop();
   updateLocal();
 };
@@ -621,7 +717,7 @@ ACTIONS.hint = async () => {
   $('#status').innerHTML = `💡 ${t('Đang tìm nước hay…', 'Looking for a good move…')}`;
   const move = await think(G.gameId, G.options, G.moves, 2);
   if (!G || token !== G.token || move === null) return;
-  G.hint = move; G.selected = typeof move === 'object' ? move.from : -1;
+  G.hint = move; G.selected = typeof move === 'object' ? (move.from ?? move.c) : -1;
   sound.pop();
   updateLocal();
   $('#status').innerHTML = `💡 ${t('Thử nước được tô sáng xem!', 'Try the glowing move!')}`;
@@ -835,7 +931,7 @@ async function quickScreen(gameId) {
       <h1>${t('Đang tìm đối thủ…', 'Finding an opponent…')}</h1>
       <p>${t(c.vi, c.en)} · ${t('ván tính điểm', 'rated game')} · ${tierBadge(rating)} ${rating}</p>
       <div class="queue" id="queue"></div>
-      <div class="pills center-pills">${CATALOG.filter((x) => !x.soon).map((x) => `<a class="pill${x.id === gameId ? ' on' : ''}" href="#/quick/${x.id}">${x.icon} ${t(x.vi, x.en)}</a>`).join('')}</div>
+      <div class="pills center-pills">${CATALOG.filter((x) => GAMES[x.id]).map((x) => `<a class="pill${x.id === gameId ? ' on' : ''}" href="#/quick/${x.id}">${x.icon} ${t(x.vi, x.en)}</a>`).join('')}</div>
       <p class="small" id="quickHint">${t('Trong lúc chờ, bạn có thể đổi trò chơi. Nếu chưa ai vào, hãy rủ bạn bè cùng chơi nhé!', 'While you wait you can switch games. If nobody comes, invite a friend!')}</p>
       <a class="btn" href="#/">✖ ${t('Huỷ', 'Cancel')}</a>
     </section>`);
@@ -887,7 +983,7 @@ async function rankScreen(arg) {
       <h1>🏆 ${t('Bảng xếp hạng', 'Leaderboard')}</h1>
       <p>${t('Thắng máy để nhận sao, thắng người chơi khác để tăng điểm. Bảng sao làm mới mỗi thứ Hai.', 'Beat the computer for stars, beat other players for rating points. Stars reset every Monday.')}</p>
       <div class="pills">${tabs.map(([k, l]) => `<button class="pill big${rankView.kind === k ? ' on' : ''}" data-act="rank-kind" data-kind="${k}">${l}</button>`).join('')}</div>
-      ${rankView.kind === 'rating' ? `<div class="pills">${CATALOG.filter((x) => !x.soon).map((x) => `<button class="pill${rankView.game === x.id ? ' on' : ''}" data-act="rank-game" data-game="${x.id}">${x.icon} ${t(x.vi, x.en)}</button>`).join('')}</div>` : ''}
+      ${rankView.kind === 'rating' ? `<div class="pills">${CATALOG.filter((x) => GAMES[x.id]).map((x) => `<button class="pill${rankView.game === x.id ? ' on' : ''}" data-act="rank-game" data-game="${x.id}">${x.icon} ${t(x.vi, x.en)}</button>`).join('')}</div>` : ''}
     </section>
     ${account.signedIn() ? '' : `<section class="card slim">🔑 ${t('Đăng nhập để có tên trên bảng xếp hạng.', 'Sign in to get your name on the board.')} <button class="btn small primary" data-act="signin">${t('Đăng nhập', 'Sign in')}</button></section>`}
     <section class="rank-list" id="rankList"><div class="spinner" aria-hidden="true"></div></section>
@@ -956,9 +1052,16 @@ function onRoom(kind, detail) {
     R.selected = -1;
     if (last && typeof last === 'object') R.anim = last;
     if (board && room.state.status !== 'lobby') {
-      drawRoomGame();
-      feedback(gameId, s, board.point(last && typeof last === 'object' ? last.to : last));
       R.sig = sigOf(room.state);
+      if (gameId === 'oanquan' && s.trace) {
+        const flip = room.seat === 1;
+        R.animating = true;
+        animateSow(s.trace, (frame) => { if (R && R.room === room && board) board.render(viewFor(gameId, s, { flip, frame, canPlay: false, last: null })); },
+          () => { if (!R || R.room !== room) return; R.animating = false; drawRoom(); });
+        return;
+      }
+      drawRoomGame();
+      feedback(gameId, s, board.point(pointCell(last)));
     }
     return;
   }
@@ -1007,7 +1110,7 @@ function roomLobby() {
         : `<span class="ava huge empty" aria-hidden="true">❔</span><button class="btn primary" data-act="sit" data-seat="${seat}">🪑 ${t('Ngồi vào đây', 'Sit here')}</button>`}
     </div>`;
   };
-  const games = CATALOG.filter((c) => !c.soon);
+  const games = CATALOG.filter((c) => GAMES[c.id]);
   app.innerHTML = `${header()}<main class="room-page c-${info(st.game).color}">
     ${R.quick ? `<section class="card center slim">⚡ ${t('Ghép trận: đang chờ đối thủ vào phòng…', 'Quick match: waiting for your opponent to arrive…')} <span class="spinner small" aria-hidden="true"></span></section>` : ''}
     <section class="room-head">
@@ -1047,14 +1150,14 @@ function drawRoomGame() {
   const room = R.room, st = room.state, gameId = st.game, s = room.position;
   const seat = room.seat;
   const players = roomPlayers(room);
-  const flip = seat === 1 && (gameId === 'chess' || gameId === 'xiangqi');
+  const flip = seat === 1 && (gameId === 'chess' || gameId === 'xiangqi' || gameId === 'oanquan');
   const turn = GAMES[gameId].turn(s);
-  const canPlay = st.status === 'playing' && seat === turn;
+  const canPlay = st.status === 'playing' && seat === turn && !R.animating;
   board.render(viewFor(gameId, s, { flip, selected: R.selected, targets: canPlay ? targetsFor(gameId, s, R.selected) : [], anim: R.anim, canPlay, win: st.result && st.result.cells }));
   R.anim = null;
   const topSide = flip ? 0 : 1;
-  $('#pTop').innerHTML = pcard(gameId, topSide, players[topSide], st.status === 'playing' && turn === topSide, false) || '';
-  $('#pBottom').innerHTML = pcard(gameId, 1 - topSide, players[1 - topSide], st.status === 'playing' && turn === 1 - topSide, false);
+  $('#pTop').innerHTML = pcard(gameId, topSide, players[topSide], st.status === 'playing' && turn === topSide, false, sideExtra(gameId, s, topSide)) || '';
+  $('#pBottom').innerHTML = pcard(gameId, 1 - topSide, players[1 - topSide], st.status === 'playing' && turn === 1 - topSide, false, sideExtra(gameId, s, 1 - topSide));
   let msg;
   if (st.status === 'over' && st.result) msg = resultLine(gameId, st.result, players);
   else if (seat < 0) msg = `👀 ${t('Bạn đang xem. Lượt của', 'You are watching. Turn:')} ${esc(players[turn] ? players[turn].name : sideName(gameId, turn))}`;
@@ -1073,6 +1176,7 @@ function drawRoomGame() {
 }
 function tapRoom(i) {
   const room = R.room, st = room.state;
+  if (R.animating) return;
   if (st.status !== 'playing' || room.seat !== GAMES[st.game].turn(room.position)) { if (st.status === 'playing' && room.seat >= 0) sound.wrong(); return; }
   const move = pickMove(st.game, room.position, R.selected, i, (sel) => { R.selected = sel; drawRoomGame(); });
   if (move === undefined) return;
@@ -1121,7 +1225,7 @@ function showReaction({ emoji, by }) {
   const room = R.room;
   const seat = room.state.seats.indexOf(by);
   let x = innerWidth / 2, y = innerHeight - 80;
-  const flip = room.seat === 1 && (room.state.game === 'chess' || room.state.game === 'xiangqi');
+  const flip = room.seat === 1 && (room.state.game === 'chess' || room.state.game === 'xiangqi' || room.state.game === 'oanquan');
   const card = seat >= 0 && $('.play') ? (seat === (flip ? 0 : 1) ? $('#pTop') : $('#pBottom')) : null;
   if (card) { const b = card.getBoundingClientRect(); x = b.left + 40; y = b.top + b.height / 2; }
   const m = room.members.find((p) => p.key === by);
@@ -1132,6 +1236,22 @@ function showReaction({ emoji, by }) {
   document.body.append(el);
   setTimeout(() => el.remove(), 2200);
 }
+
+// ---------- Lô tô ----------
+const loto = createLoto({
+  app, header: (x) => header(x), footer: () => footer(), t, esc, sound, confetti, avatarHtml, nickname, account, flag, isCountry, go, ACTIONS, store,
+  profile: () => profile,
+  setLeave: (f) => { leaveScreen = f; },
+  showFloat(emoji) {
+    sound.pop();
+    const el = document.createElement('div');
+    el.className = 'float-react';
+    el.textContent = emoji;
+    el.style.left = `${20 + Math.random() * 60}vw`; el.style.top = '70vh';
+    document.body.append(el);
+    setTimeout(() => el.remove(), 2200);
+  },
+});
 
 // ---------- Start ----------
 async function boot() {
