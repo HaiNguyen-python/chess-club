@@ -23,6 +23,15 @@ export const DEFS = `
   <radialGradient id="gMat" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#8a5a33"/><stop offset=".7" stop-color="#6a4022"/><stop offset="1" stop-color="#4a2a14"/></radialGradient>
   <linearGradient id="gFrame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3a22"/><stop offset=".5" stop-color="#3f2715"/><stop offset="1" stop-color="#2a190c"/></linearGradient>
   <linearGradient id="gC4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4f8f"/><stop offset="1" stop-color="#16305f"/></linearGradient>
+  <linearGradient id="hW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e9e4d8"/><stop offset="1" stop-color="#9c9586"/></linearGradient>
+  <linearGradient id="hWc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f86e8"/><stop offset="1" stop-color="#1a3778"/></linearGradient>
+  <linearGradient id="hWs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2c8"/><stop offset="1" stop-color="#c79b75"/></linearGradient>
+  <linearGradient id="hB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6c707c"/><stop offset=".4" stop-color="#2a2c33"/><stop offset="1" stop-color="#0a0b0e"/></linearGradient>
+  <linearGradient id="hBc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9304a"/><stop offset="1" stop-color="#5c0a17"/></linearGradient>
+  <linearGradient id="hBs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4d57"/><stop offset="1" stop-color="#16171b"/></linearGradient>
+  <radialGradient id="hOrbW" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#8fd3ff"/><stop offset="1" stop-color="#1e6fd9"/></radialGradient>
+  <radialGradient id="hOrbB" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff2c4"/><stop offset=".4" stop-color="#ff5a3c"/><stop offset="1" stop-color="#8a0d18"/></radialGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1.5" dy="3.5" stdDeviation="2.2" flood-color="#000" flood-opacity=".45"/></filter>
   <filter id="grain" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency=".012 .22" numOctaves="3" seed="7" result="n"/>
@@ -90,8 +99,13 @@ const STYLE = [
   { fill: 'url(#gB)', stroke: '#000', line: '#a8a3ad', top: 'url(#gBtop)', eye: '#e9e4d8' },
 ];
 
+/** Which chess set to draw: 'heroes' (armored figures, the default) or 'classic'. */
+let pieceStyle = 'heroes';
+export const setPieceStyle = (st) => { pieceStyle = st === 'classic' ? 'classic' : 'heroes'; };
+
 /** A chess piece: p = 'P' / 'k' etc. (upper case white). */
 export function chessPiece(p, cute = false) {
+  if (pieceStyle === 'heroes') return heroPiece(p);
   const type = p.toLowerCase(), side = p === type ? 1 : 0;
   const st = STYLE[side];
   const [body, extra = ''] = PATHS[type];
@@ -103,6 +117,83 @@ export function chessPiece(p, cute = false) {
     <g fill="${st.top}" stroke="none" opacity=".9">${extraEl}</g>
     <path d="${DETAIL[type]}" fill="none" stroke="${st.line}" stroke-width="1.7" stroke-linecap="round"/>${eye}
     ${cute ? face(type, side) : ''}</g>`;
+}
+
+
+// ---------- Heroes: chess pieces as armored figures ----------
+// White: silver armor, royal blue cloth, gold trim. Black: dark steel, crimson cloth, glowing red eyes.
+const HERO = [
+  { metal: 'url(#hW)', cloth: 'url(#hWc)', skin: 'url(#hWs)', trim: '#d8ad4c', line: '#2a2418', hair: '#c9963c', fur: '#f3ecdc', eye: '#1b2233', eyeGlow: false, orb: 'url(#hOrbW)', wood: '#6b4a2a', shade: '#0d1220' },
+  { metal: 'url(#hB)', cloth: 'url(#hBc)', skin: 'url(#hBs)', trim: '#c79a4a', line: '#000', hair: '#7d808c', fur: '#3a3b44', eye: '#ff3b3b', eyeGlow: true, orb: 'url(#hOrbB)', wood: '#3a2616', shade: '#050608' },
+];
+function heroEyes(c, x, y, gap, r = 1.5) {
+  if (c.eyeGlow) return `<g fill="${c.eye}" filter="url(#glow)"><circle cx="${x - gap}" cy="${y}" r="${r}"/><circle cx="${x + gap}" cy="${y}" r="${r}"/></g>`;
+  // White side: narrow eyes under firm brows, a calm and serious look.
+  const e = r * .8;
+  return `<g fill="${c.eye}" stroke="none"><ellipse cx="${x - gap}" cy="${y + .2}" rx="${e * 1.15}" ry="${e * .7}"/><ellipse cx="${x + gap}" cy="${y + .2}" rx="${e * 1.15}" ry="${e * .7}"/></g>
+    <path d="M${x - gap - 2.2} ${y - 2.3} L${x - gap + 1.8} ${y - 1.2} M${x + gap + 2.2} ${y - 2.3} L${x + gap - 1.8} ${y - 1.2}" stroke="${c.eye}" stroke-width="1.1" fill="none"/>`;
+}
+const HERO_ART = {
+  p: (c) => `
+    <path d="M67 84 V22" stroke="${c.wood}" stroke-width="2.6"/><path d="M67 11 L70.5 22 H63.5 Z" fill="${c.metal}"/>
+    <path d="M38 85 L40 58 Q50 52 60 58 L62 85 Z" fill="${c.cloth}"/>
+    <path d="M40 71 H60" stroke="${c.trim}" stroke-width="3"/>
+    <circle cx="39.5" cy="58.5" r="5" fill="${c.metal}"/><circle cx="60.5" cy="58.5" r="5" fill="${c.metal}"/>
+    <circle cx="50" cy="45" r="8.5" fill="${c.skin}"/>
+    <path d="M40.5 45 Q40.5 31 50 31 Q59.5 31 59.5 45 L56.5 45 V41.5 H43.5 V45 Z" fill="${c.metal}"/><path d="M48.8 40 h2.4 v8.5 h-2.4 z" fill="${c.metal}"/>
+    ${heroEyes(c, 50, 45.5, 3.6, 1.3)}
+    <circle cx="36" cy="71" r="9.5" fill="${c.metal}"/><circle cx="36" cy="71" r="6.5" fill="none" stroke="${c.trim}" stroke-width="1.8"/><circle cx="36" cy="71" r="2" fill="${c.trim}"/>`,
+  r: (c) => `
+    <path d="M30 85 L33.5 52 Q50 45 66.5 52 L70 85 Z" fill="${c.metal}"/>
+    <path d="M44.5 55 H55.5 L56.5 85 H43.5 Z" fill="${c.cloth}"/>
+    <ellipse cx="33" cy="53" rx="8.5" ry="6.5" fill="${c.metal}"/><ellipse cx="67" cy="53" rx="8.5" ry="6.5" fill="${c.metal}"/>
+    <path d="M37.5 47 V23 H43 V28 H47.3 V23 H52.7 V28 H57 V23 H62.5 V47 Z" fill="${c.metal}"/>
+    <rect x="41.5" y="34" width="17" height="4.5" rx="1" fill="${c.shade}" stroke="none"/>${heroEyes(c, 50, 36.2, 4.2, 1.3)}
+    <path d="M48.4 61 H51.6 V80 L50 84 L48.4 80 Z" fill="${c.metal}"/><rect x="42.5" y="58" width="15" height="3.4" rx="1" fill="${c.trim}"/><circle cx="50" cy="55.5" r="2.4" fill="${c.trim}"/>`,
+  b: (c) => `
+    <path d="M31 84 V20" stroke="${c.wood}" stroke-width="2.6"/><circle cx="31" cy="16" r="5.2" fill="${c.orb}" filter="url(#glow)"/>
+    <path d="M33.5 85 Q38 66 40 56 Q50 50 60 56 Q62 66 66.5 85 Z" fill="${c.metal}"/>
+    <path d="M50 57 V85" stroke="${c.trim}" stroke-width="3"/><path d="M42 72 H58" stroke="${c.trim}" stroke-width="1.6" opacity=".8"/>
+    <path d="M37.5 54 Q36.5 34 50 11 Q63.5 34 62.5 54 Q56 48 50 48 Q44 48 37.5 54 Z" fill="${c.cloth}"/>
+    <path d="M55 22 L47 35" stroke="${c.trim}" stroke-width="2"/>
+    <ellipse cx="50" cy="41.5" rx="6.8" ry="7.8" fill="${c.shade}" stroke="none"/>
+    <g fill="${c.eyeGlow ? '#ff3b3b' : '#ffd56b'}" filter="url(#glow)"><circle cx="47.3" cy="41" r="1.3"/><circle cx="52.7" cy="41" r="1.3"/></g>`,
+  n: (c) => `
+    <path d="M71 84 V12" stroke="${c.wood}" stroke-width="2.6"/><path d="M71 13 L82 16.5 L71 20 Z" fill="${c.cloth}"/>
+    <path d="M32.5 59 Q27.5 73 29.5 86 H70.5 Q72.5 73 67.5 59 Z" fill="${c.cloth}"/>
+    <path d="M36 85 L38 56 Q50 50 62 56 L64 85 Z" fill="${c.metal}"/><path d="M41 66 H59 M42 74 H58" stroke="${c.trim}" stroke-width="1.8"/>
+    <path d="M40.5 47 Q40.5 31 50 31 Q59.5 31 59.5 47 L59.5 50 H40.5 Z" fill="${c.metal}"/>
+    <rect x="42.5" y="38.2" width="15" height="3.6" rx="1" fill="${c.shade}" stroke="none"/>${heroEyes(c, 50, 40, 3.8, 1.25)}
+    <path d="M50 42 V49 M46 44 V48 M54 44 V48" stroke="${c.shade}" stroke-width="1.2"/>
+    <path d="M49 31 C47.5 25 46 21 47 15.5 L48.8 11.5 L50.8 14.8 C56.5 15.5 61 19.5 61.5 25 L57 25.5 C56 23.5 54 23 52.6 24.6 C53.6 26.8 53.5 29 52 31 Z" fill="${c.trim}"/>`,
+  q: (c) => `
+    <path d="M69 84 V24" stroke="${c.trim}" stroke-width="2.4"/><circle cx="69" cy="19.5" r="5.4" fill="${c.orb}" filter="url(#glow)"/>
+    <path d="M38.5 40 Q37.5 56 35 63 Q50 59 65 63 Q62.5 56 61.5 40 Z" fill="${c.hair}"/>
+    <path d="M29.5 86 Q38 70 41 56 Q50 51 59 56 Q62 70 70.5 86 Z" fill="${c.cloth}"/>
+    <path d="M42 56 Q50 52 58 56 L56 67 H44 Z" fill="${c.metal}"/><path d="M43.5 67 H56.5" stroke="${c.trim}" stroke-width="2.4"/>
+    <path d="M38 79 Q50 74 62 79" stroke="${c.trim}" stroke-width="1.6" fill="none" opacity=".8"/>
+    <ellipse cx="50" cy="42.5" rx="7.6" ry="8.8" fill="${c.skin}"/>${heroEyes(c, 50, 42.5, 3, 1.2)}
+    <path d="M40.5 35 L42.5 24 L46.5 31 L50 18 L53.5 31 L57.5 24 L59.5 35 Z" fill="${c.trim}"/><circle cx="50" cy="29" r="1.9" fill="${c.eyeGlow ? '#ff3b3b' : '#4f86e8'}"/>`,
+  k: (c) => `
+    <path d="M29.5 86 Q31.5 64 38 54 H62 Q68.5 64 70.5 86 Z" fill="${c.cloth}"/>
+    <path d="M38.5 86 L40 56 Q50 51 60 56 L61.5 86 Z" fill="${c.metal}"/>
+    <path d="M48.3 62 H51.7 V82 L50 85.5 L48.3 82 Z" fill="${c.metal}"/><rect x="43" y="59.5" width="14" height="3.2" rx="1" fill="${c.trim}"/>
+    <ellipse cx="50" cy="54.5" rx="13.5" ry="4.6" fill="${c.fur}"/>
+    <ellipse cx="50" cy="42" rx="8" ry="9" fill="${c.skin}"/>${heroEyes(c, 50, 41, 3.2, 1.25)}
+    <path d="M42 44 Q50 60 58 44 Q50 49.5 42 44 Z" fill="${c.hair}"/>
+    <path d="M40 36 V25.5 L44 30 L47 22.5 L50 27.5 L53 22.5 L56 30 L60 25.5 V36 Z" fill="${c.trim}"/>
+    <path d="M48.5 10 h3 v4 h3.5 v3 h-3.5 v5 h-3 v-5 h-3.5 v-3 h3.5 z" fill="${c.trim}"/>`,
+};
+function heroPiece(p) {
+  const type = p.toLowerCase(), side = p === type ? 1 : 0;
+  const c = HERO[side];
+  const art = HERO_ART[type](c);
+  const lift = type === 'p' ? ' transform="translate(5 9) scale(.9)"' : '';
+  return `<g class="pc hero ${side === 0 ? 'pc-w' : 'pc-b'}" filter="url(#soft)">
+    <ellipse cx="50" cy="90.5" rx="29" ry="6" fill="${side === 0 ? '#8d8473' : '#050507'}" stroke="${c.line}" stroke-width="1.4"/>
+    <ellipse cx="50" cy="86.5" rx="27" ry="5.5" fill="${c.metal}" stroke="${c.line}" stroke-width="1.4"/>
+    <path d="M24 86.5 Q50 93 76 86.5" fill="none" stroke="${c.trim}" stroke-width="1.4" opacity=".9"/>
+    <g${lift} stroke="${c.line}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${art}</g></g>`;
 }
 
 // Optional friendly faces for young players (Settings → "Smiley chess pieces").
