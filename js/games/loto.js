@@ -93,8 +93,23 @@ const FUN = {
 };
 const TAILS = ['Ai có chưa nè?', 'Dò kỹ nha các bạn!', 'Có ai chờ con này không?', 'Nhanh tay đánh dấu nào!', 'Số đẹp quá trời!'];
 
-/** What the caller says for a number, in Vietnamese (always) and an English line. */
+// The English caller: short original rhymes for some numbers and a friendly nudge for the rest.
+const FUN_EN = {
+  1: 'Number one, the race has begun', 2: 'Two little hands, clap along', 3: 'Three little pigs, sleeping tight', 4: 'Four on the floor',
+  5: 'Five fingers, wave hello', 7: 'Seven colors of the rainbow', 8: 'Eight arms on an octopus', 9: 'Nine steps up the ladder',
+  10: 'Ten out of ten, top of the class', 11: 'Legs eleven', 12: 'Twelve months in a year', 13: 'Lucky thirteen',
+  15: 'Full moon fifteen, lanterns on parade', 20: 'Twenty, plenty', 21: 'Key of the door, twenty-one', 22: 'Two little ducks, twenty-two',
+  24: 'Twenty-four hours in a day', 30: 'Dirty thirty', 33: 'Thirty-three, slow and steady like a turtle', 44: 'Four by four, strong and steady',
+  49: 'Forty-nine, one more to go', 50: 'Halfway there, fifty', 55: 'Snakes alive, fifty-five', 60: 'Sixty seconds in a minute',
+  66: 'Clickety-click, sixty-six', 68: 'Sixty-eight, luck is great', 77: 'Two walking sticks, seventy-seven', 80: 'Eighty, strong and mighty',
+  86: 'Eighty-six, magic tricks', 88: 'Two fat snowmen, eighty-eight', 90: 'Top of the shop, ninety!',
+};
+const TAILS_EN = ['Who has it?', 'Check your ticket!', 'Anyone waiting for this one?', 'Quick, mark it!', 'What a number!'];
+
+/** What the caller says for a number: the Vietnamese line, the English line and the words to read aloud. */
 export function callLine(n, r = Math.random) {
-  const vi = FUN[n] ? `${FUN[n]}. Số ${numberWords(n)}!` : `Số ${numberWords(n)}! ${TAILS[Math.floor(r() * TAILS.length)]}`;
-  return { vi, en: `Number ${n}!`, speak: `Số ${numberWords(n)}` };
+  const tail = Math.floor(r() * TAILS.length);
+  const vi = FUN[n] ? `${FUN[n]}. Số ${numberWords(n)}!` : `Số ${numberWords(n)}! ${TAILS[tail]}`;
+  const en = FUN_EN[n] ? `${FUN_EN[n]}. Number ${n}!` : `Number ${n}! ${TAILS_EN[tail % TAILS_EN.length]}`;
+  return { vi, en, speak: `Số ${numberWords(n)}`, speakEn: `Number ${n}` };
 }
