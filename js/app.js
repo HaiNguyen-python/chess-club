@@ -6,7 +6,7 @@ import { AVATARS, ADJ_COUNT, loadProfile, saveProfile, nickname, addResult, stat
 import { createBoard } from './ui/boards.js';
 import { chessPiece } from './ui/pieces.js';
 import { DEFS } from './ui/pieces.js';
-import { heroArt, cardArt } from './ui/art.js';
+import { cardArt } from './ui/art.js';
 import { sound } from './ui/sound.js';
 import { confetti, sparkle, calm } from './ui/fx.js';
 import { HOWTO } from './howto.js';
@@ -166,36 +166,86 @@ function header(extra = '') {
 ACTIONS.sound = (el) => { sound.setMuted(!sound.muted); el.textContent = sound.muted ? '🔇' : '🔊'; if (!sound.muted) sound.pop(); };
 
 // ---------- Lobby ----------
-function lobby() {
-  const cards = CATALOG.map((c) => {
+// Game groups for the filter tabs above the cards.
+const GROUPS = [
+  ['all', 'Tất cả', 'All', null],
+  ['think', 'Trí tuệ', 'Strategy', ['chess', 'xiangqi', 'checkers', 'oanquan']],
+  ['quick', 'Ván nhanh', 'Quick games', ['caro', 'connect4', 'loto']],
+  ['folk', 'Dân gian Việt Nam', 'Vietnamese folk', ['oanquan', 'loto', 'xiangqi']],
+  ['family', 'Cả nhà cùng chơi', 'Family fun', ['loto', 'connect4', 'ludo', 'caro']],
+];
+let lobbyGroup = 'all';
+function modeChips(c) {
+  if (c.soon) return '';
+  const m = c.id === 'loto'
+    ? [['🤖', t('Với máy', 'Bots')], ['🌐', t('Phòng online', 'Online room')]]
+    : [['🤖', t('Với máy', 'Computer')], ['👥', t('2 người', '2 players')], ['🌐', t('Online', 'Online')]];
+  return `<span class="gc-modes">${m.map(([i, l]) => `<span><i aria-hidden="true">${i}</i>${l}</span>`).join('')}</span>`;
+}
+function gameCards() {
+  const pick = GROUPS.find((g) => g[0] === lobbyGroup)[3];
+  return CATALOG.filter((c) => !pick || pick.includes(c.id)).map((c, k) => {
     const st = c.soon ? null : stats(c.id);
     const badge = st && st.w ? `<span class="wins">🏆 ${st.w}</span>` : '';
     const href = c.id === 'loto' ? '#/loto' : `#/play/${c.id}`;
-    return `<${c.soon ? 'div' : `a href="${href}"`} class="game-card c-${c.color}${c.soon ? ' soon' : ''}">${c.isNew ? `<span class="new-pill">${t('Mới!', 'New!')}</span>` : ''}
+    return `<${c.soon ? 'div' : `a href="${href}"`} class="game-card c-${c.color}${c.soon ? ' soon' : ''}" style="--i:${k}">${c.isNew ? `<span class="new-pill">${t('Mới', 'New')}</span>` : ''}
       <span class="gc-art" aria-hidden="true">${cardArt(c.id)}</span>
-      <span class="gc-name">${t(c.vi, c.en)}</span>
-      <span class="gc-tag">${t(c.tagVi, c.tagEn)}</span>
-      <span class="gc-meta">${c.soon ? `<span class="soon-pill">${t('Sắp ra mắt', 'Coming soon')}</span>` : `<span class="age">${c.age}</span>${badge}`}</span>
+      <span class="gc-body">
+        <span class="gc-name">${t(c.vi, c.en)}</span>
+        <span class="gc-tag">${t(c.tagVi, c.tagEn)}</span>
+        ${modeChips(c)}
+        <span class="gc-meta">${c.soon ? `<span class="soon-pill">${t('Sắp ra mắt', 'Coming soon')}</span>` : `<span class="age">${t('Tuổi', 'Age')} ${c.age}</span>${badge}<span class="gc-go">${t('Chơi ngay', 'Play')} <b aria-hidden="true">→</b></span>`}</span>
+      </span>
     </${c.soon ? 'div' : 'a'}>`;
   }).join('');
+}
+ACTIONS.group = (el) => {
+  lobbyGroup = el.dataset.g;
+  document.querySelectorAll('.tabs [data-g]').forEach((b) => { b.classList.toggle('on', b === el); b.setAttribute('aria-selected', b === el); });
+  $('.games').innerHTML = gameCards();
+  sound.pop();
+};
+function lobby() {
+  const liveGames = CATALOG.filter((c) => !c.soon).length;
   app.innerHTML = `${header()}
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <main class="lobby">
     <section class="hero">
-      <div class="hero-art" aria-hidden="true">${heroArt()}</div>
       <div class="hero-text">
-        <h1>${t('Cùng chơi, cùng giỏi!', 'Play together, think together!')}</h1>
-        <p>${t('Cờ vua, cờ tướng, cờ caro và nhiều trò hơn nữa. Chơi với máy, với bạn bên cạnh, hoặc mời bạn bè ở xa vào chơi trực tiếp.', 'Chess, xiangqi, caro and more. Play the computer, a friend next to you, or invite friends anywhere to a live game.')}</p>
+        <h1>${t('Cùng chơi, <em>cùng giỏi!</em>', 'Play together, <em>think together!</em>')}</h1>
+        <p>${t('Cờ vua, cờ tướng, ô ăn quan, lô tô và nhiều trò hơn nữa. Chơi với máy, với bạn bên cạnh, hoặc mời bạn bè ở bất kỳ đâu vào chơi trực tiếp.', 'Chess, xiangqi, O An Quan, Lô tô and more. Play the computer, a friend next to you, or invite friends anywhere to a live game.')}</p>
         <div class="hero-btns">
           <a class="btn big primary" href="#/play/chess">♞ ${t('Chơi cờ vua', 'Play chess')}</a>
           <a class="btn big sun" href="#/quick/chess">⚡ ${t('Ghép trận nhanh', 'Quick match')}</a>
-          <button class="btn big" data-act="new-room">🌏 ${t('Phòng riêng với bạn bè', 'Private room with friends')}</button>
+          <button class="btn big" data-act="new-room">🌏 ${t('Mời bạn bè', 'Invite friends')}</button>
         </div>
+        <ul class="trust">
+          <li><b>${liveGames}</b> ${t('trò chơi', 'games')}</li>
+          <li>💸 ${t('Miễn phí', 'Free')}</li>
+          <li>🛡️ ${t('An toàn cho trẻ', 'Safe for kids')}</li>
+          <li class="live" id="heroOnline"><span class="live-dot"></span>${t('Đang online', 'Online now')}</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="demo theme-walnut"><div class="demo-board" id="demoBoard"></div>
+          <span class="demo-tag"><span class="live-dot"></span>${t('Ván minh hoạ', 'Live demo')}</span>
+          <span class="demo-move" id="demoMove"></span></div>
       </div>
     </section>
     ${resumeCard()}
+    <div class="kicker">${t('Thi đấu', 'Compete')}</div>
     ${competeBand()}
-    <h2 class="section-title">${t('Chọn trò chơi', 'Pick a game')}</h2>
-    <section class="games">${cards}</section>
+    <div class="kicker">${t('Thư viện trò chơi', 'Game library')}</div>
+    <div class="games-head">
+      <h2 class="section-title">${t('Hôm nay chơi gì?', 'What shall we play?')}</h2>
+      <div class="tabs" role="tablist">${GROUPS.map(([k, vi, en]) => `<button class="tab${k === lobbyGroup ? ' on' : ''}" role="tab" aria-selected="${k === lobbyGroup}" data-act="group" data-g="${k}">${t(vi, en)}</button>`).join('')}</div>
+    </div>
+    <section class="games">${gameCards()}</section>
+    <section class="steps">
+      <div class="step"><span>1</span><b>${t('Chọn trò chơi', 'Pick a game')}</b><small>${t('6 trò, từ cờ vua đến lô tô.', 'Six games, from chess to Lô tô.')}</small></div>
+      <div class="step"><span>2</span><b>${t('Chọn đối thủ', 'Pick an opponent')}</b><small>${t('Máy 4 cấp độ, bạn bên cạnh hoặc bạn ở xa.', 'The computer (4 levels), a friend beside you or far away.')}</small></div>
+      <div class="step"><span>3</span><b>${t('Nhận sao, leo hạng', 'Earn stars, climb')}</b><small>${t('Mỗi ván thắng có sao ⭐ và điểm xếp hạng.', 'Every win brings stars ⭐ and rating points.')}</small></div>
+    </section>
     <section class="join-box">
       <div><h2>🎟️ ${t('Có mã phòng?', 'Got a room code?')}</h2><p>${t('Nhập mã bạn của bạn gửi để vào chơi hoặc xem.', 'Type the code your friend sent to play or watch.')}</p></div>
       <form class="join-form" data-form="join">
@@ -208,6 +258,7 @@ function lobby() {
     </section>
   </main>${footer()}`;
   drawOnline();
+  startDemo();
   $('[data-form="join"]').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { cleanCode, validCode } = await import('./net/room.js');
@@ -215,6 +266,28 @@ function lobby() {
     if (validCode(code)) go(`#/room/${code}`);
     else { sound.wrong(); e.target.code.classList.add('shake'); setTimeout(() => e.target.code.classList.remove('shake'), 500); }
   });
+}
+
+// A small chess board in the hero that plays a classic opening by itself, over and over.
+const DEMO = [[52, 36, 'e4'], [12, 28, 'e5'], [62, 45, 'Nf3'], [1, 18, 'Nc6'], [61, 34, 'Bc4'], [5, 26, 'Bc5'], [50, 42, 'c3'], [6, 21, 'Nf6'], [51, 35, 'd4'], [28, 35, 'exd4']];
+function startDemo() {
+  const host = $('#demoBoard');
+  if (!host) return;
+  const b = createBoard(host, 'chess');
+  b.el.tabIndex = -1;
+  let s = GAMES.chess.create({}), k = 0;
+  const draw = (extra = {}) => b.render({ s, cute: cute(), selected: -1, targets: [], label: '', ...extra });
+  draw();
+  const timer = setInterval(() => {
+    if (!host.isConnected) { clearInterval(timer); return; }
+    if (k >= DEMO.length) { s = GAMES.chess.create({}); k = 0; draw(); $('#demoMove').textContent = ''; return; }
+    const [from, to, san] = DEMO[k];
+    if (!GAMES.chess.play(s, { from, to })) { k = DEMO.length; return; }
+    draw({ anim: { from, to }, last: { from, to } });
+    const n = Math.floor(k / 2) + 1;
+    $('#demoMove').textContent = k % 2 ? `${n}… ${san}` : `${n}. ${san}`;
+    k++;
+  }, calm() ? 2600 : 1700);
 }
 function resumeCard() {
   const r = readResume();
@@ -247,6 +320,7 @@ function competeBand() {
       <p class="online-now" id="onlineNow"></p>
     </div>
     <div class="cmp-card challenge-card c-${info(ch.game).color}">
+      <span class="ch-bot" aria-hidden="true">${bot.avatar}</span>
       <h3>🎯 ${t('Thử thách hôm nay', "Today's challenge")}</h3>
       <p>${t(`Thắng ${bot.vi} ${bot.avatar} (${bot.lvVi}) ở ${info(ch.game).vi}`, `Beat ${bot.en} ${bot.avatar} (${bot.lvEn}) at ${info(ch.game).en}`)}</p>
       <p class="reward">${done ? `✅ ${t('Đã hoàn thành! Quay lại ngày mai nhé.', 'Done! Come back tomorrow.')}` : `🎁 +5 ⭐ ${t('thưởng', 'bonus')}`}</p>
@@ -266,6 +340,8 @@ function drawOnline() {
   if (!el) return;
   import('./net/club.js').then(({ onlineNow }) => {
     const list = onlineNow();
+    const hero = $('#heroOnline');
+    if (hero && list.length) hero.innerHTML = `<span class="live-dot"></span><b>${list.length}</b> ${t('đang online', 'online now')}`;
     if (!list.length) { el.innerHTML = account.signedIn() ? '' : `🌍 ${t('Đăng nhập để chơi trực tuyến.', 'Sign in to play online.')}`; return; }
     const counts = {};
     list.forEach((c) => { if (c) counts[c] = (counts[c] || 0) + 1; });
@@ -277,7 +353,14 @@ ACTIONS['new-room'] = async () => { const { newCode } = await import('./net/room
 
 function footer() {
   return `<footer class="foot"><a href="https://haiedutech.com" rel="noopener">HaiEduTech</a> · <a href="https://coding.haiedutech.com" rel="noopener">Code Lab</a> · <a href="https://space.haiedutech.com" rel="noopener">Cosmo's Space Trip</a> · <a href="privacy.html">${t('Quyền riêng tư', 'Privacy')}</a>
-  <button class="link" data-act="lang">${getLang() === 'vi' ? 'English' : 'Tiếng Việt'}</button></footer>`;
+  <button class="link" data-act="lang">${getLang() === 'vi' ? 'English' : 'Tiếng Việt'}</button></footer>
+  <nav class="tabbar" aria-label="${t('Điều hướng', 'Navigation')}">
+    <a href="#/" class="${location.hash.length < 3 ? 'on' : ''}"><i aria-hidden="true">🏠</i>${t('Trang chủ', 'Home')}</a>
+    <a href="#/quick/chess"><i aria-hidden="true">⚡</i>${t('Ghép nhanh', 'Quick')}</a>
+    <a href="#/loto" class="${location.hash.startsWith('#/loto') ? 'on' : ''}"><i aria-hidden="true">🎱</i>${t('Lô tô', 'Lô tô')}</a>
+    <a href="#/rank" class="${location.hash.startsWith('#/rank') ? 'on' : ''}"><i aria-hidden="true">🏆</i>${t('Xếp hạng', 'Ranks')}</a>
+    <button data-act="settings"><i aria-hidden="true">${profile.avatar}</i>${t('Hồ sơ', 'Me')}</button>
+  </nav>`;
 }
 ACTIONS.lang = () => setLang(getLang() === 'vi' ? 'en' : 'vi');
 
@@ -291,6 +374,7 @@ function setupScreen(gameId) {
   <main class="setup c-${c.color}">
     <a class="back" href="#/">← ${t('Các trò chơi', 'All games')}</a>
     <section class="setup-card">
+      <div class="setup-banner" aria-hidden="true">${cardArt(gameId).replace('xMidYMid slice', 'xMidYMid meet')}</div>
       <div class="setup-head"><span class="gc-icon" aria-hidden="true">${c.icon}</span><div><h1>${t(c.vi, c.en)}</h1><p>${t(c.tagVi, c.tagEn)}</p></div>
         <button class="btn small ghost" data-act="howto" data-game="${gameId}">📖 ${t('Cách chơi', 'How to play')}</button></div>
       <h2>${t('Chơi với ai?', 'Who will you play?')}</h2>
