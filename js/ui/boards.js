@@ -171,14 +171,16 @@ export function createBoard(container, gameId) {
     for (let k = 0; k < shown; k++) {
       const a = k * 2.4 + i, r = Math.min(spread, 9 + 7.2 * Math.sqrt(k));
       const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.9;
-      out.push(`<circle class="peb peb${(k + i) % 5}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5"/><circle class="peb-hi" cx="${(x - 3).toFixed(1)}" cy="${(y - 3).toFixed(1)}" r="3"/>`);
+      out.push(`<ellipse class="peb peb${(k + i) % 5}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="8.6"/><ellipse class="peb-hi" cx="${(x - 3).toFixed(1)}" cy="${(y - 3).toFixed(1)}" rx="3.6" ry="2.2"/>`);
     }
     return out.join('');
   }
   function oanquanBoard(v) {
     const st = v.frame || v.s;
     const out = [`<rect class="frame oq-frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="40"/>`,
-      `<path class="oq-mat" d="M170 95 H830 A140 140 0 0 1 830 375 H170 A140 140 0 0 1 170 95 Z"/>`];
+      `<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="40" filter="url(#grain)"/>`,
+      `<path class="oq-mat" d="M170 95 H830 A140 140 0 0 1 830 375 H170 A140 140 0 0 1 170 95 Z"/>`,
+      `<path class="mat-grain grain" d="M170 95 H830 A140 140 0 0 1 830 375 H170 A140 140 0 0 1 170 95 Z" filter="url(#grain)"/>`];
     // Squares
     const mine = v.turn === 0 ? [1, 2, 3, 4, 5] : [7, 8, 9, 10, 11];
     for (let i = 0; i < 12; i++) {
@@ -200,7 +202,7 @@ export function createBoard(container, gameId) {
       }
       out.push(`<g${canTap ? ` data-tap="${i}" class="tap"` : ''}>${shape}`);
       if (big) {
-        out.push(`<g class="oq-big"><ellipse cx="${cx}" cy="${cy - 18}" rx="40" ry="32" fill="url(#gBig)" stroke="#7a3d00" stroke-width="3"/><ellipse cx="${cx - 12}" cy="${cy - 30}" rx="12" ry="7" fill="#fff" opacity=".55"/></g>`);
+        out.push(`<g class="oq-big"><ellipse cx="${cx}" cy="${cy - 18}" rx="40" ry="32" fill="url(#gBig)" stroke="#123a26" stroke-width="2.5"/><ellipse cx="${cx - 12}" cy="${cy - 31}" rx="13" ry="6" fill="#fff" opacity=".45"/></g>`);
         out.push(pebbles(i, n, cx, cy + 50, 34));
       } else out.push(pebbles(i, n, cx, cy, sl.mand ? 44 : 46));
       const total = n + (big ? 10 : 0);
@@ -230,7 +232,8 @@ export function createBoard(container, gameId) {
 
   // ---------- Chess ----------
   function chessBoard(v) {
-    const out = [`<rect class="frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="26"/>`];
+    const out = [`<rect class="frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="18"/>`,
+      `<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="18" filter="url(#grain)"/>`];
     const last = v.last || {};
     for (let i = 0; i < 64; i++) {
       const [x, y] = center(i);
@@ -241,6 +244,9 @@ export function createBoard(container, gameId) {
       if (v.hint && (i === v.hint.from || i === v.hint.to)) out.push(`<rect class="sq-hint" x="${x - 46}" y="${y - 46}" width="92" height="92" rx="14"/>`);
       if (i === v.check) out.push(`<circle class="sq-check" cx="${x}" cy="${y}" r="48"/>`);
     }
+    // Wood grain over the squares and a thin inlay line around them.
+    out.push(`<rect class="sq-grain grain" x="${g.ox}" y="${g.oy}" width="800" height="800" filter="url(#grain)"/>`,
+      `<rect class="inlay" x="${g.ox - 4}" y="${g.oy - 4}" width="808" height="808" rx="2"/>`);
     out.push(coordsChess(v));
     out.push(pieceLayer(v, (p) => chessPiece(p, v.cute), 0.94));
     out.push(targetLayer(v, 50));
@@ -261,7 +267,8 @@ export function createBoard(container, gameId) {
   function xiangqiBoard(v) {
     const { ox, oy, cell } = g;
     const X = (c) => ox + c * cell, Y = (r) => oy + r * cell;
-    const out = [`<rect class="frame xq-frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="30"/>`,
+    const out = [`<rect class="frame xq-frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="22"/>`,
+      `<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="22" filter="url(#grain)"/>`,
       `<rect class="xq-paper" x="${ox - 34}" y="${oy - 34}" width="${8 * cell + 68}" height="${9 * cell + 68}" rx="14"/>`, '<g class="xq-lines">'];
     out.push(`<rect x="${X(0)}" y="${Y(0)}" width="${8 * cell}" height="${9 * cell}" fill="none" stroke-width="5"/>`);
     for (let r = 1; r < 9; r++) out.push(`<line x1="${X(0)}" y1="${Y(r)}" x2="${X(8)}" y2="${Y(r)}"/>`);
@@ -297,7 +304,8 @@ export function createBoard(container, gameId) {
   // ---------- Caro ----------
   function caroBoard(v) {
     const { ox, oy, cell, cols } = g, n = cols, size = n * cell;
-    const out = [`<rect class="frame caro-frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="22"/>`,
+    const out = [`<rect class="frame caro-frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="16"/>`,
+      `<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="16" filter="url(#grain)"/>`,
       `<rect class="caro-paper" x="${ox}" y="${oy}" width="${size}" height="${size}" rx="6"/>`, '<g class="caro-lines">'];
     for (let k = 1; k < n; k++) {
       out.push(`<line x1="${ox}" y1="${oy + k * cell}" x2="${ox + size}" y2="${oy + k * cell}"/>`, `<line x1="${ox + k * cell}" y1="${oy}" x2="${ox + k * cell}" y2="${oy + size}"/>`);
