@@ -89,7 +89,7 @@ export async function joinRoom(code, me, onChange) {
   function hostCheck() {
     if (!isHost() || st.status !== 'playing') return;
     const r = GAMES[st.game].result(pos);
-    if (r) { st.status = 'over'; st.result = { winner: r.winner, reason: r.reason, cells: r.cells }; }
+    if (r) { st.status = 'over'; st.result = { winner: r.winner, reason: r.reason, cells: r.cells, score: r.score }; }
   }
 
   function applyMove({ round, ply, move, by }) {
