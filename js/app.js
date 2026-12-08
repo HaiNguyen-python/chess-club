@@ -6,6 +6,7 @@ import { AVATARS, ADJ_COUNT, loadProfile, saveProfile, nickname, addResult, stat
 import { createBoard } from './ui/boards.js';
 import { chessPiece } from './ui/pieces.js';
 import { DEFS } from './ui/pieces.js';
+import { heroArt, cardArt } from './ui/art.js';
 import { sound } from './ui/sound.js';
 import { confetti, sparkle, calm } from './ui/fx.js';
 import { HOWTO } from './howto.js';
@@ -105,8 +106,9 @@ function capturedAt(gameId, s) {
   const h = s.history[s.history.length - 1];
   return h && (gameId === 'chess' || gameId === 'xiangqi') ? !!h.u.captured : false;
 }
-const theme = () => store.get('gc.theme', 'candy');
-const cute = () => store.get('gc.cute', '1') === '1';
+// v1.3: classic walnut board and plain pieces by default; the playful look stays in Settings.
+const theme = () => store.get('gc.theme2', 'walnut');
+const cute = () => store.get('gc.cute2', '0') === '1';
 
 function avatarHtml(a, cls = '') { return `<span class="ava ${cls}" aria-hidden="true">${esc(AVATARS.includes(a) || BOTS.some((b) => b.avatar === a) ? a : '🙂')}</span>`; }
 
@@ -170,7 +172,7 @@ function lobby() {
     const badge = st && st.w ? `<span class="wins">🏆 ${st.w}</span>` : '';
     const href = c.id === 'loto' ? '#/loto' : `#/play/${c.id}`;
     return `<${c.soon ? 'div' : `a href="${href}"`} class="game-card c-${c.color}${c.soon ? ' soon' : ''}">${c.isNew ? `<span class="new-pill">${t('Mới!', 'New!')}</span>` : ''}
-      <span class="gc-icon" aria-hidden="true">${c.icon}</span>
+      <span class="gc-art" aria-hidden="true">${cardArt(c.id)}</span>
       <span class="gc-name">${t(c.vi, c.en)}</span>
       <span class="gc-tag">${t(c.tagVi, c.tagEn)}</span>
       <span class="gc-meta">${c.soon ? `<span class="soon-pill">${t('Sắp ra mắt', 'Coming soon')}</span>` : `<span class="age">${c.age}</span>${badge}`}</span>
@@ -273,14 +275,6 @@ function drawOnline() {
 }
 ACTIONS['new-room'] = async () => { const { newCode } = await import('./net/room.js'); go(`#/room/${newCode()}`); };
 
-function heroArt() {
-  return `<svg viewBox="0 0 300 220">${DEFS}
-    <ellipse cx="150" cy="200" rx="130" ry="16" fill="#000" opacity=".18"/>
-    <g style="transform:translate(20px,70px) scale(1.15)" class="bob b1">${chessPiece('N', true)}</g>
-    <g style="transform:translate(100px,20px) scale(1.5)" class="bob b2">${chessPiece('K', true)}</g>
-    <g style="transform:translate(195px,75px) scale(1.1)" class="bob b3">${chessPiece('q', true)}</g>
-  </svg>`;
-}
 function footer() {
   return `<footer class="foot"><a href="https://haiedutech.com" rel="noopener">HaiEduTech</a> · <a href="https://coding.haiedutech.com" rel="noopener">Code Lab</a> · <a href="https://space.haiedutech.com" rel="noopener">Cosmo's Space Trip</a> · <a href="privacy.html">${t('Quyền riêng tư', 'Privacy')}</a>
   <button class="link" data-act="lang">${getLang() === 'vi' ? 'English' : 'Tiếng Việt'}</button></footer>`;
@@ -745,7 +739,7 @@ ACTIONS.settings = () => {
   const dlg = document.createElement('dialog');
   dlg.className = 'settings';
   const draw = () => {
-    const themes = [['candy', t('Kẹo ngọt', 'Candy')], ['wood', t('Gỗ', 'Wood')], ['ocean', t('Biển xanh', 'Ocean')], ['space', t('Vũ trụ', 'Space')]];
+    const themes = [['walnut', t('Gỗ óc chó', 'Walnut')], ['maple', t('Gỗ phong', 'Maple')], ['green', t('Thi đấu', 'Tournament')], ['slate', t('Đá xám', 'Slate')], ['candy', t('Kẹo ngọt (trẻ em)', 'Candy (kids)')]];
     dlg.innerHTML = `<div class="set-head"><h2>⚙️ ${t('Hồ sơ và cài đặt', 'Profile and settings')}</h2><button class="icon-btn" data-x aria-label="${t('Đóng', 'Close')}">✕</button></div>
       <div class="me-preview">${avatarHtml(profile.avatar, 'huge')}<b>${esc(nickname(profile))}</b></div>
       <h3>${t('Chọn con vật của bạn', 'Pick your animal')}</h3>
@@ -775,7 +769,7 @@ ACTIONS.settings = () => {
     if (b.dataset.x !== undefined) { dlg.close(); dlg.remove(); refresh(); return; }
     if (b.dataset.ava) { profile.avatar = b.dataset.ava; saveProfile(profile); syncProfile(); sound.pop(); }
     else if (b.dataset.adj) { profile.adj = Number(b.dataset.adj); saveProfile(profile); syncProfile(); sound.pop(); }
-    else if (b.dataset.theme) { store.set('gc.theme', b.dataset.theme); sound.pop(); }
+    else if (b.dataset.theme) { store.set('gc.theme2', b.dataset.theme); sound.pop(); }
     else if (b.dataset.lang) { setLang(b.dataset.lang); }
     else if (b.dataset.signin !== undefined) { account.signIn(); return; }
     else if (b.dataset.signout !== undefined) { await account.signOut(); }
@@ -785,7 +779,7 @@ ACTIONS.settings = () => {
   dlg.addEventListener('change', (e) => {
     const o = e.target.dataset.opt;
     if (o === 'country') { profile.country = isCountry(e.target.value) ? e.target.value : null; saveProfile(profile); syncProfile(); draw(); return; }
-    if (o === 'cute') store.set('gc.cute', e.target.checked ? '1' : '0');
+    if (o === 'cute') store.set('gc.cute2', e.target.checked ? '1' : '0');
     if (o === 'calm') { store.set('gc.calm', e.target.checked ? '1' : '0'); document.documentElement.classList.toggle('calm', calm()); }
     if (o === 'sound') sound.setMuted(!e.target.checked);
   });
