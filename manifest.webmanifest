@@ -1,13 +1,13 @@
 {
-  "name": "Câu lạc bộ Cờ · HaiEduTech Game Club",
+  "name": "HaiEduTech Game Club",
   "short_name": "Game Club",
-  "description": "Cờ vua, cờ tướng, cờ caro và Bốn liên tiếp cho mọi lứa tuổi. Chess, xiangqi, caro and Connect Four for all ages.",
+  "description": "Chess, xiangqi, gomoku, Connect Four, Mandarin Squares and Bingo for all ages.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0d1324",
   "theme_color": "#0d1324",
-  "lang": "vi",
+  "lang": "en",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
