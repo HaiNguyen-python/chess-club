@@ -518,3 +518,289 @@ html { background: #1d1250; }
 .resume-card div { flex: 1; display: flex; flex-direction: column; min-width: 180px; }
 .resume-card small { color: var(--ink-soft); }
 .play[data-game="oanquan"] .pcard { width: min(100%, 980px); }
+
+/* =====================================================================
+   v1.3 "Club" look: a calm, grown-up design. Deep navy, ivory cards,
+   warm gold accents, real wood boards and classic pieces.
+   These rules come last on purpose and override the playful v1 look.
+   ===================================================================== */
+:root {
+  --bg0: #090d18; --bg1: #0d1324; --bg2: #141c32;
+  --ink: #1a2030; --ink-soft: #5d6578; --paper: #f7f3ea; --card: #fffdf8;
+  --line: rgba(26, 32, 48, .1); --line-dk: rgba(255, 255, 255, .1);
+  --gold: #c9a45c; --gold-d: #9a7633; --gold-l: #e8cf96;
+  --on-dark: #ece6d8; --on-dark-soft: #a3abbd;
+  --violet: #6f63c9; --violet-d: #4f44a3;
+  --red: #b8323f; --red-d: #8c1f2b;
+  --teal: #2b8a7e; --teal-d: #1d655c;
+  --sun: #c9952e; --sun-d: #94691a;
+  --leaf: #3f8a5a; --leaf-d: #2c6642;
+  --sky: #3a74b8; --sky-d: #28568c;
+  --rose: #b03a5c; --rose-d: #852641;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 12px 32px rgba(0, 0, 0, .35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .12), 0 4px 12px rgba(0, 0, 0, .12);
+  font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+html { background: var(--bg0); }
+body {
+  font-size: 17px; color: var(--ink);
+  background: radial-gradient(1100px 560px at 85% -8%, rgba(201, 164, 92, .13), transparent 60%),
+    radial-gradient(900px 600px at -10% 0%, rgba(58, 92, 170, .22), transparent 60%),
+    linear-gradient(180deg, var(--bg1), var(--bg0) 70%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+.sky { display: none; }
+h1, h2, .gc-name, .brand-text, .result-card h2, .loto-hero h1 { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-weight: 600; letter-spacing: -.01em; }
+h3 { font-weight: 700; }
+.small { color: var(--ink-soft); }
+
+/* Buttons and pills */
+.btn {
+  font-weight: 600; font-size: .98rem; border-radius: 12px; min-height: 46px; padding: .5em 1.1em;
+  background: var(--card); color: var(--ink); border: 1px solid rgba(26, 32, 48, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), var(--shadow-sm);
+}
+.btn:hover { transform: translateY(-1px); filter: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 4px rgba(0, 0, 0, .14), 0 8px 18px rgba(0, 0, 0, .16); }
+.btn:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .15); }
+.btn.primary { color: #fff; border-color: var(--accent-d); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent) 55%, var(--accent-d));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 4px rgba(0, 0, 0, .2), 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent); }
+.btn.primary:active { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .25); }
+.btn.sun { color: #241906; border-color: var(--gold-d); background: linear-gradient(180deg, #ecd49d, var(--gold) 60%, #b48b42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 4px rgba(0, 0, 0, .2), 0 8px 22px rgba(201, 164, 92, .3); }
+.btn.big { font-size: 1.05rem; min-height: 54px; padding: .6em 1.4em; }
+.btn.ghost { background: transparent; box-shadow: none; }
+.lobby .hero .btn:not(.primary):not(.sun), .loto-hero .btn:not(.primary):not(.sun) { background: rgba(255, 255, 255, .06); color: var(--on-dark); border-color: rgba(255, 255, 255, .22); box-shadow: none; }
+.lobby .hero .btn:not(.primary):not(.sun):hover { background: rgba(255, 255, 255, .12); }
+.btn:focus-visible, .pill:focus-visible, .icon-btn:focus-visible, .mode:focus-visible, .bot:focus-visible, .game-card:focus-visible, .board:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 3px; }
+.pill { border: 1px solid rgba(26, 32, 48, .12); border-radius: 10px; background: #efe9dc; font-weight: 600; min-height: 42px; }
+.pill:hover { background: #e8e0cf; }
+.pill.on { background: var(--accent); color: #fff; border-color: var(--accent-d); box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent); }
+.icon-btn { width: 44px; height: 44px; border-radius: 12px; font-size: 1.15rem; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); }
+.icon-btn:hover { background: rgba(255, 255, 255, .12); }
+
+/* Header */
+.topbar { border-bottom: 1px solid rgba(255, 255, 255, .06); background: rgba(9, 13, 24, .55); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; padding-block: .55rem; }
+.brand-logo { transform: none; width: 42px; height: 42px; border-radius: 11px; font-size: 1.6rem; color: #1b1405;
+  background: linear-gradient(150deg, #f1dcaa, var(--gold) 55%, #94702f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 14px rgba(201, 164, 92, .25); }
+.brand-text { font-size: 1.25rem; white-space: nowrap; color: var(--on-dark); }
+.brand-text small { font-family: 'Be Vietnam Pro', sans-serif; letter-spacing: .2em; color: var(--gold); opacity: 1; font-size: .62rem; margin-top: .2rem; }
+.me-chip { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); min-height: 44px; font-weight: 600; }
+.me-chip:hover { background: rgba(255, 255, 255, .12); }
+@media (max-width: 560px) { .brand-text { font-size: 1.05rem; } .top-actions { gap: .35rem; } .icon-btn { width: 40px; height: 40px; } }
+.ava { background: linear-gradient(150deg, #f6efe0, #e0d2b4); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.ava.huge { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08), 0 6px 18px rgba(0, 0, 0, .15); }
+
+/* Lobby */
+.hero { color: var(--on-dark); padding: 1.5rem 0 2rem; grid-template-columns: 1.05fr 1fr; gap: 2rem; }
+.hero .hero-text { order: -1; }
+.hero h1 { font-size: clamp(2.2rem, 5.2vw, 3.6rem); font-weight: 600; text-shadow: none; line-height: 1.05; color: #f6f1e5; }
+.hero h1::before { content: 'HaiEduTech · Game Club'; display: block; font: 600 .78rem/1 'Be Vietnam Pro', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+.hero p { color: var(--on-dark-soft); font-size: 1.08rem; }
+.hero-art svg { max-width: 560px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 1rem; padding-top: .8rem; } .hero-art svg { max-width: 380px; } .hero h1::before { margin-bottom: .6rem; } }
+.section-title { color: var(--on-dark); font-size: 1.7rem; margin: 1.6rem 0 1rem; }
+.games { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.1rem; }
+.game-card { padding: 0 0 1rem; overflow: hidden; border: 1px solid rgba(255, 255, 255, .08); border-top: 0; border-radius: 18px; color: var(--on-dark);
+  background: linear-gradient(180deg, #172039, #10172b); box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 14px 30px rgba(0, 0, 0, .35); transition: transform .2s, box-shadow .2s, border-color .2s; }
+a.game-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 18px 40px rgba(0, 0, 0, .45), 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+a.game-card:active { transform: translateY(-1px); }
+.gc-art { display: block; aspect-ratio: 320 / 150; border-bottom: 1px solid rgba(255, 255, 255, .06); position: relative; }
+.gc-art svg { display: block; width: 100%; height: 100%; }
+.gc-art::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: .8; }
+.game-card > .gc-name, .game-card > .gc-tag, .game-card > .gc-meta { padding-inline: 1.1rem; }
+.gc-name { font-size: 1.35rem; margin-top: .75rem; color: #f6f1e5; }
+.gc-tag { color: var(--on-dark-soft); font-size: .93rem; }
+.age, .wins, .soon-pill { background: rgba(255, 255, 255, .07); color: var(--on-dark-soft); border: 1px solid rgba(255, 255, 255, .1); font-weight: 600; }
+.wins { color: var(--gold-l); }
+.soon-pill { background: transparent; color: var(--gold); border-color: rgba(201, 164, 92, .4); }
+.game-card.soon { opacity: .6; filter: saturate(.6); }
+.new-pill { top: 10px; right: 10px; z-index: 2; transform: none; animation: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+  background: linear-gradient(180deg, #ecd49d, var(--gold)); color: #241906; padding: .25em .7em; border-radius: 6px; }
+.gc-icon { border-radius: 14px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18); font-size: 2rem; width: 58px; height: 58px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent-d)); }
+.join-box { background: linear-gradient(120deg, #1a2440, #141c32); border: 1px solid rgba(201, 164, 92, .25); color: var(--on-dark); box-shadow: var(--shadow); }
+.join-box p { color: var(--on-dark-soft); }
+.join-form input { border-radius: 12px; border: 1px solid rgba(201, 164, 92, .5); background: #0d1324; color: var(--gold-l); min-height: 50px; }
+.join-form input::placeholder { color: rgba(232, 207, 150, .35); }
+.safe-note, .foot { color: var(--on-dark-soft); }
+.foot a { color: var(--on-dark); }
+.foot { border-top: 1px solid rgba(255, 255, 255, .06); margin-top: 2rem; }
+
+/* Cards and panels on paper */
+.setup-card, .card, .cmp-card, .room-page > section, .seat-card, .loto-players, .loto-roombar, .resume-card, dialog, .result-card {
+  background: var(--paper); border-radius: 18px; border: 1px solid rgba(255, 255, 255, .5); box-shadow: var(--shadow); }
+.setup-card, .room-head, .howto, .challenge-card { border-top: 3px solid var(--accent); }
+.quick-card { background: var(--paper); border-top: 3px solid var(--gold); }
+.back { color: var(--on-dark-soft); font-weight: 600; }
+.back:hover { color: var(--on-dark); }
+.setup-head h1 { font-size: 2.1rem; }
+.mode, .bot { border: 1px solid rgba(26, 32, 48, .12); border-radius: 14px; background: var(--card); box-shadow: var(--shadow-sm); }
+.mode.on, .bot.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.mode-icon { font-size: 1.9rem; } .bot-ava { font-size: 2.2rem; }
+.me-stats > span, .member, .lp, .ava-pick, .ava.empty { background: #efe9dc; }
+.member.me, .lp.me, .code, .howto .goal, .result .reward, .score-chip { background: #f3e6c4; color: #4d3810; }
+.ava-pick { border-radius: 12px; border: 1px solid transparent; }
+.ava-pick.on { border-color: var(--gold-d); background: #fff; box-shadow: 0 0 0 3px rgba(201, 164, 92, .3); }
+.switch input { accent-color: var(--gold-d); }
+.set-head .icon-btn { background: #efe9dc; color: var(--ink); border-color: rgba(0, 0, 0, .08); }
+.country-pick select { border: 1px solid rgba(26, 32, 48, .18); border-radius: 10px; }
+dialog::backdrop { background: rgba(5, 8, 16, .7); backdrop-filter: blur(4px); }
+.spinner { border-color: #e6dfcf; border-top-color: var(--gold-d); }
+.qbtn { border-radius: 12px; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); font-weight: 700; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, #fff), var(--accent-d)); }
+.qbtn:active { box-shadow: inset 0 2px 4px rgba(0, 0, 0, .25); }
+.tier-legend { background: linear-gradient(120deg, #e8cf96, var(--gold), #9a7633); color: #241906; text-shadow: none; }
+.vs { color: var(--gold-l); text-shadow: none; font-family: 'Fraunces', serif; transform: none; }
+.radar span { box-shadow: 0 6px 20px rgba(0, 0, 0, .3); border-radius: 50%; }
+.react { box-shadow: var(--shadow-sm); border: 1px solid rgba(0, 0, 0, .06); }
+.side .reactions { background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.room-go, .room-go .small, .watchers, .empty, .rank-list > p { color: var(--on-dark-soft); }
+
+/* Leaderboard */
+.rank-head { color: var(--on-dark); }
+.rank-head h1 { text-shadow: none; }
+.rank-head p { color: var(--on-dark-soft); }
+.rank-head .pill:not(.on) { background: rgba(255, 255, 255, .06); color: var(--on-dark); border-color: rgba(255, 255, 255, .14); }
+.board li { background: var(--paper); border-radius: 14px; box-shadow: var(--shadow-sm); }
+.board .top0 { background: linear-gradient(120deg, #f6e8c2, #e8cf96); transform: none; }
+.board .top1 { background: linear-gradient(120deg, #f2f3f5, #d9dde4); }
+.board .top2 { background: linear-gradient(120deg, #f4e4d4, #dcb796); }
+.board .mine { outline: 2px solid var(--gold-d); }
+.rank-rules { background: var(--paper); }
+
+/* Play screen */
+.status, .moves { background: var(--paper); border-radius: 14px; box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, .5); }
+.status { font-weight: 600; }
+.pc-inner { border-radius: 14px; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .04); color: var(--on-dark); }
+.pc-inner.active { background: var(--paper); color: var(--ink); border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 164, 92, .25), var(--shadow-sm); }
+.side-chip { font-weight: 700; border-radius: 6px; letter-spacing: .02em; }
+.side-chess-0 { background: #f4ead3; color: #3d2c14; border: 1px solid #cdb88f; } .side-chess-1 { background: #1d1c21; color: #ece6d8; }
+.side-xiangqi-0 { background: #a3121f; } .side-xiangqi-1 { background: #1b1d24; }
+.side-caro-0 { background: #9b1c2c; } .side-caro-1 { background: #1d3d6e; }
+.side-connect4-0 { background: #b51f32; } .side-connect4-1 { background: #e0a91f; color: #3a2800; }
+.side-oanquan-0 { background: #2f7a50; } .side-oanquan-1 { background: #b8672a; }
+.rating-chip { background: rgba(255, 255, 255, .1); }
+.pc-inner.active .rating-chip { background: #efe9dc; }
+.seat-empty { border: 1px dashed rgba(255, 255, 255, .25); border-radius: 14px; color: var(--on-dark-soft); }
+.moves li.p0 { color: #8c1f2b; } .moves li.p1 { color: #1d4f6e; }
+.board { border-radius: 18px; }
+.board::after { border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.board-svg { filter: drop-shadow(0 22px 40px rgba(0, 0, 0, .55)); }
+.taken.chess .tk-w { color: #f4ead3; text-shadow: 0 0 1px #3d2c14, 0 1px 0 #3d2c14; }
+.taken.chess .tk-b, .pc-inner:not(.active) .taken.chess .tk-b { color: #1d1c21; text-shadow: 0 0 1px rgba(255, 255, 255, .6); }
+.taken.xiangqi i { background: #e6c690; border: 1px solid #8a5a2b; }
+.resume-card { border-left: 4px solid var(--accent); }
+
+/* Board themes for chess */
+.theme-walnut { --sq-l: #e8d1a8; --sq-d: #9c6a43; --frame: url(#gFrame); --coord-l: #8a5d38; --coord-d: #f1e2c4; --grain: .55; }
+.theme-maple { --sq-l: #f3e2c0; --sq-d: #c89763; --frame: #6e4a2a; --coord-l: #a87a48; --coord-d: #fbefd8; --grain: .4; }
+.theme-wood { --sq-l: #f3e2c0; --sq-d: #c89763; --frame: #6e4a2a; --coord-l: #a87a48; --coord-d: #fbefd8; --grain: .4; }
+.theme-green { --sq-l: #ebe8d5; --sq-d: #6e8f5d; --frame: #232b22; --coord-l: #6e8f5d; --coord-d: #ebe8d5; --grain: 0; }
+.theme-slate { --sq-l: #dfe3e8; --sq-d: #7c8796; --frame: #1f2532; --coord-l: #6b7686; --coord-d: #eef1f4; --grain: .12; }
+.theme-ocean { --sq-l: #dfe3e8; --sq-d: #7c8796; --frame: #1f2532; --coord-l: #6b7686; --coord-d: #eef1f4; --grain: .12; }
+.theme-space { --sq-l: #d9d4ff; --sq-d: #6a5bd6; --frame: #2a1d6e; --coord-l: #5b4bc4; --coord-d: #efeaff; --grain: 0; }
+.theme-candy { --grain: 0; }
+.board-chess .frame { fill: var(--frame, url(#gFrame)); }
+.grain { pointer-events: none; }
+.sq-grain { opacity: var(--grain, .5); mix-blend-mode: multiply; }
+.frame-grain { opacity: .45; }
+.inlay { fill: none; stroke: rgba(232, 207, 150, .55); stroke-width: 2; pointer-events: none; }
+.theme-green .inlay, .theme-slate .inlay { stroke: rgba(255, 255, 255, .18); }
+.coords text { font: 600 16px 'Be Vietnam Pro', sans-serif; }
+.sq-last { fill: #e2c05a; opacity: .42; }
+.sq-sel { fill: #6fb38f; opacity: .55; }
+.sq-hint, .pt-hint { stroke: var(--gold-l); stroke-width: 6; }
+.sq-check { fill: #d9354a; opacity: .5; }
+.tgt-dot { fill: rgba(20, 14, 6, .26); }
+.tgt-cap { stroke: rgba(20, 14, 6, .3); stroke-width: 7; }
+.kb-cursor { stroke: var(--gold-l); stroke-width: 6; }
+.pc-wrap.lifted { filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .35)); }
+/* Xiangqi */
+.xq-frame { fill: url(#gFrame); }
+.xq-paper { fill: url(#gPaper); stroke: #3d2812; stroke-width: 3; }
+.xq-lines line, .xq-lines rect, .xq-lines path { stroke: #4a3217; }
+.xq-river { fill: #5a3a1a; opacity: .5; font-family: 'Noto Serif SC', 'KaiTi', serif; }
+.xq-wave { display: none; }
+.pt-last { fill: #c9a45c; opacity: .45; }
+.pt-sel { stroke: #2f7a50; stroke-width: 6; }
+.board-xiangqi .tgt-dot { fill: rgba(47, 122, 80, .6); }
+.board-xiangqi .tgt-cap { stroke: #2f7a50; }
+/* Caro: ink on squared paper inside a wooden frame */
+.caro-frame { fill: url(#gFrame); }
+.caro-paper { fill: url(#gCaro); }
+.caro-lines line { stroke: #b4c2d6; stroke-width: 1.5; }
+.caro-last { fill: rgba(201, 164, 92, .3); }
+.win-line { stroke: #fff; stroke-width: 12; opacity: .75; }
+.win-line-glow { stroke: var(--gold); stroke-width: 6; }
+/* Connect Four */
+.c4-frame-bg { fill: #0b1224; }
+.c4-frame { fill: url(#gC4); }
+.c4-rim { stroke: #0e2148; stroke-width: 4; }
+.c4-foot { fill: #0e2148; }
+.c4-arrow { fill: var(--gold); }
+/* Ô ăn quan: a carved wooden board with river stones and jade mandarins */
+.oq-frame { fill: url(#gFrame); }
+.oq-mat { fill: url(#gMat); stroke: #24150a; stroke-width: 5; }
+.mat-grain { opacity: .55; }
+.oq-sq { fill: rgba(0, 0, 0, .22); stroke: rgba(240, 210, 160, .22); stroke-width: 2; }
+.oq-sq.near { fill: rgba(0, 0, 0, .18); }
+.oq-mand { fill: rgba(0, 0, 0, .16); }
+.tap:hover .oq-sq { fill: rgba(0, 0, 0, .05); }
+.oq-sq.can { stroke: rgba(232, 207, 150, .75); stroke-width: 3; }
+.oq-sq.sel { fill: rgba(111, 179, 143, .28); stroke: #6fb38f; stroke-width: 4; }
+.oq-sq.hot { fill: rgba(232, 207, 150, .28); }
+.oq-sq.last { stroke: var(--gold); stroke-width: 3.5; }
+.oq-sq.hint { stroke: var(--gold-l); stroke-width: 5; }
+.peb { stroke: rgba(20, 12, 4, .55); stroke-width: 1.2; }
+.peb0 { fill: #a7aaa8; } .peb1 { fill: #cbbfa8; } .peb2 { fill: #7c8580; } .peb3 { fill: #b9a488; } .peb4 { fill: #8f877c; }
+.peb-hi { opacity: .45; }
+.oq-count { font: 700 24px 'Be Vietnam Pro', sans-serif; fill: #f4e6c8; stroke: #1c1008; stroke-width: 5; }
+.oq-hand circle { fill: var(--gold); stroke: #241906; stroke-width: 2; }
+.oq-hand text { font: 700 22px 'Be Vietnam Pro', sans-serif; fill: #241906; }
+.oq-cap { stroke: var(--gold-l); stroke-width: 6; }
+.oq-arrows circle { fill: var(--gold); stroke: #241906; stroke-width: 2; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); }
+.oq-arrows path { fill: #241906; }
+.oq-arrows .tap:hover circle { fill: var(--gold-l); }
+.oq-hint-arrow { stroke: var(--gold-l); stroke-width: 7; }
+
+/* Result and dialogs */
+.result { background: rgba(5, 8, 16, .55); backdrop-filter: blur(3px); }
+.result-card { border-top: 3px solid var(--gold); }
+.result-big { font-size: 4rem; }
+.result-card .tip { background: #e7efe6; }
+
+/* Lô tô: lacquer red and gold, like a Tết fair at night */
+.loto-hero { border-radius: 20px; border: 1px solid rgba(232, 207, 150, .3);
+  background: radial-gradient(120% 120% at 50% 0%, #8f1a2c 0%, #5e0f1d 55%, #2c0710 100%); }
+.loto-hero h1 { text-shadow: none; color: #f6e3b4; font-weight: 600; }
+.loto-hero p { color: #f2d6d6; }
+.lanterns { font-size: 1.9rem; filter: saturate(.85); }
+.caller-box { border-radius: 20px; border: 1px solid rgba(232, 207, 150, .3); background: radial-gradient(140% 140% at 15% 15%, #8f1a2c, #4a0b17); }
+.loto-ball { color: #7d1023; font-family: 'Fraunces', serif; font-weight: 700;
+  background: radial-gradient(circle at 35% 30%, #fffaf0 0%, #f1dcaa 45%, #c9a45c 100%); box-shadow: inset -8px -10px 0 rgba(0, 0, 0, .12), 0 0 0 4px rgba(232, 207, 150, .25), 0 12px 28px rgba(0, 0, 0, .45); }
+.call-line { text-shadow: none; font-weight: 700; color: #f6e3b4; }
+.mini-ball { color: #7d1023; background: radial-gradient(circle at 35% 30%, #fffaf0, #e8cf96); }
+.caller-box .pill { background: rgba(255, 255, 255, .1); color: #f6e3b4; border-color: rgba(232, 207, 150, .3); }
+.caller-box .pill.on { background: var(--gold); color: #241906; border-color: var(--gold-d); }
+.ticket { border: 2px solid #7d1023; border-radius: 12px; box-shadow: 0 0 0 4px #f5ead6, 0 0 0 5px rgba(125, 16, 35, .4), var(--shadow); background-color: #fbf6ec;
+  background-image: repeating-linear-gradient(45deg, rgba(125, 16, 35, .03) 0 8px, transparent 8px 16px); }
+.ticket.tk1 { border-color: #2c6642; box-shadow: 0 0 0 4px #f5ead6, 0 0 0 5px rgba(44, 102, 66, .4), var(--shadow); }
+.tk-cell { border-radius: 6px; border: 1px solid #e3d3b6; color: #5e0f1d; font-family: 'Be Vietnam Pro', sans-serif; font-weight: 700; }
+.tk-cell.blank { background: repeating-linear-gradient(135deg, #f1e4cc 0 5px, #fbf6ec 5px 10px); }
+.tk-cell.ready { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201, 164, 92, .5); }
+.tk-cell.on { background: radial-gradient(circle at 35% 30%, #c4384d, #7d1023); border-color: #5e0f1d; transform: none; }
+.tk-cell.on::after { border: 2px solid rgba(246, 227, 180, .6); }
+.tk-flag { background: var(--gold); color: #241906; transform: none; border-radius: 6px; }
+.tk-row.full { background: rgba(201, 164, 92, .35); }
+.tk-row.wait { background: rgba(201, 164, 92, .18); }
+.kinh-btn { font-family: 'Fraunces', serif; font-weight: 700; letter-spacing: .12em; color: #241906; border: 1px solid var(--gold-d);
+  background: linear-gradient(180deg, #f1dcaa, var(--gold) 60%, #a37b37); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 10px 26px rgba(201, 164, 92, .35); }
+.board90 { background: var(--paper); border-radius: 14px; }
+.b90 span { background: #efe9dc; color: #a89f8c; border-radius: 6px; }
+.b90 span.on { background: #7d1023; } .b90 span.cur { background: var(--gold); color: #241906; }
+.lp.hot { background: #f3e0c8; } .lp.won { background: #dcebdc; }
+.host-tag { background: var(--gold); color: #241906; }
+.loto-win h2 { color: #7d1023; }
+.controls .btn.ghost, .side .btn.ghost { background: rgba(255, 255, 255, .06); color: var(--on-dark); border-color: rgba(255, 255, 255, .16); }
+.controls .btn.ghost:hover { background: rgba(255, 255, 255, .12); }
+.btn:disabled { filter: none; opacity: .45; }
