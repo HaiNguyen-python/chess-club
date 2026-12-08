@@ -47,12 +47,12 @@ export const HOWTO = {
     ],
   },
   loto: {
-    goal: ['Dò số trên vé. Hàng nào đủ 5 số được gọi thì bấm "KINH!" để thắng.', 'Mark the called numbers. Fill a whole row of 5 and press "KINH!" to win.'],
+    goal: ['Dò số trên vé. Hàng nào đủ 5 số được gọi thì bấm "KINH!" để thắng.', 'Mark the called numbers. Fill a whole row of 5 and press "BINGO!" to win.'],
     steps: [
       ['Người gọi số rút từng số từ 1 đến 90 và hô to.', 'The caller draws numbers from 1 to 90 and calls them out.'],
       ['Chạm vào số trên vé của bạn khi nghe gọi để đánh dấu (hoặc bật tự đánh dấu).', 'Tap a number on your ticket when it is called (or turn on auto-mark).'],
       ['Hàng còn thiếu 1 số là đang "chờ". Hồi hộp lắm!', 'A row missing just one number is "waiting". So exciting!'],
-      ['Đủ 5 số một hàng: bấm KINH! thật nhanh trước các bạn khác.', 'Five in a row: press KINH! before everyone else.'],
+      ['Đủ 5 số một hàng: bấm KINH! thật nhanh trước các bạn khác.', 'Five in a row: press BINGO! before everyone else.'],
     ],
   },
 };

@@ -1,16 +1,11 @@
-// Vietnamese and English. t(vi, en) picks the current language; the choice is remembered on this device.
-let lang = 'vi';
-try {
-  const saved = localStorage.getItem('gc.lang');
-  lang = saved === 'en' || saved === 'vi' ? saved : (navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en';
-} catch { /* storage blocked */ }
+// v1.5: the site is English only. t(vi, en) is kept so the Vietnamese texts stay in the code
+// if a second language comes back later, but it always returns the English text.
+const lang = 'en';
 const listeners = [];
 
 export const t = (vi, en) => (lang === 'vi' ? vi : en);
 export const getLang = () => lang;
-export function setLang(l) {
-  lang = l === 'en' ? 'en' : 'vi';
-  try { localStorage.setItem('gc.lang', lang); } catch { /* ignore */ }
+export function setLang() {
   document.documentElement.lang = lang;
   listeners.forEach((f) => f());
 }
@@ -27,5 +22,5 @@ export const REASONS = {
   full: ['Hòa: bàn cờ đã đầy', 'Draw: the board is full'],
   resign: ['Đã xin thua', 'Resigned'],
   left: ['Người chơi kia đã rời phòng', 'The other player left'],
-  mandarins: ['Hết quan, dân rải về nhà: đếm điểm!', 'Both mandarins are taken: count the points!'],
+  mandarins: ['Hết quan, dân rải về nhà: đếm điểm!', 'Both mandarins are taken: count the stones!'],
 };
