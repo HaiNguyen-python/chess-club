@@ -3,8 +3,9 @@ import { chess } from './chess.js';
 import { xiangqi } from './xiangqi.js';
 import { caro } from './caro.js';
 import { connect4 } from './connect4.js';
+import { oanquan } from './oanquan.js';
 
-export const GAMES = { chess, xiangqi, caro, connect4 };
+export const GAMES = { chess, xiangqi, caro, connect4, oanquan };
 
 /** Lobby cards, in display order. `soon` games are shown as coming next. */
 export const CATALOG = [
@@ -12,9 +13,10 @@ export const CATALOG = [
   { id: 'xiangqi', icon: '帥', color: 'red', vi: 'Cờ tướng', en: 'Xiangqi', tagVi: 'Sông, cung, pháo, mã: bắt tướng để thắng!', tagEn: 'Rivers, palaces and cannons. Capture the general!', age: '7+' },
   { id: 'caro', icon: '✕', color: 'teal', vi: 'Cờ caro', en: 'Caro (Gomoku)', tagVi: 'Năm quân liền nhau là thắng!', tagEn: 'Get five in a row to win!', age: '5+' },
   { id: 'connect4', icon: '●', color: 'sun', vi: 'Bốn liên tiếp', en: 'Connect Four', tagVi: 'Thả đĩa, nối bốn đĩa là thắng!', tagEn: 'Drop discs and connect four!', age: '4+' },
-  { id: 'oanquan', icon: '◐', color: 'leaf', vi: 'Ô ăn quan', en: 'O An Quan', tagVi: 'Trò chơi dân gian Việt Nam', tagEn: 'A Vietnamese folk game', soon: true },
+  { id: 'oanquan', icon: '◐', color: 'leaf', vi: 'Ô ăn quan', en: 'O An Quan', tagVi: 'Rải sỏi, ăn quan: trò dân gian Việt Nam!', tagEn: 'Sow the stones, capture the mandarins!', age: '5+', isNew: true },
+  { id: 'loto', icon: '🎱', color: 'rose', vi: 'Lô tô', en: 'Lô tô (Bingo)', tagVi: 'Nghe gọi số, dò vé, hô "Kinh!" là thắng!', tagEn: 'Listen, mark your ticket and shout "Kinh!"', age: '4+', isNew: true, party: true },
   { id: 'ludo', icon: '🎲', color: 'sky', vi: 'Cờ cá ngựa', en: 'Ludo', tagVi: '2-4 người, gieo xúc xắc', tagEn: '2-4 players with dice', soon: true },
-  { id: 'checkers', icon: '◎', color: 'rose', vi: 'Cờ đam', en: 'Checkers', tagVi: 'Nhảy qua quân bạn để ăn', tagEn: 'Jump to capture', soon: true },
+  { id: 'checkers', icon: '◎', color: 'violet', vi: 'Cờ đam', en: 'Checkers', tagVi: 'Nhảy qua quân bạn để ăn', tagEn: 'Jump to capture', soon: true },
 ];
 
 /** Names of the two sides in each game. */
@@ -23,4 +25,5 @@ export const SIDES = {
   xiangqi: [{ vi: 'Đỏ', en: 'Red' }, { vi: 'Đen', en: 'Black' }],
   caro: [{ vi: 'X', en: 'X' }, { vi: 'O', en: 'O' }],
   connect4: [{ vi: 'Đỏ', en: 'Red' }, { vi: 'Vàng', en: 'Yellow' }],
+  oanquan: [{ vi: 'Phe Xanh', en: 'Green' }, { vi: 'Phe Cam', en: 'Orange' }],
 };
