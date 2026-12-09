@@ -165,7 +165,7 @@ document.addEventListener('click', (e) => {
 // ---------- Header shared by all screens ----------
 function header(extra = '') {
   return `<header class="topbar">
-    <a class="brand" href="#/" aria-label="${t('Về trang chính', 'Home')}"><span class="brand-logo" aria-hidden="true">♘</span><span class="brand-text">${t('Câu lạc bộ Cờ', 'Game Club')}<small>HaiEduTech</small></span></a>
+    <a class="brand" href="#/" aria-label="${t('Về trang chính', 'Home')}"><img class="brand-logo hai-logo" src="icons/logo-64.png" width="38" height="38" alt="HaiEduTech"><span class="brand-text">${t('Câu lạc bộ Cờ', 'Game Club')}<small>HaiEduTech</small></span></a>
     <div class="top-actions">${extra}
       <a class="icon-btn" href="#/rank" aria-label="${t('Bảng xếp hạng', 'Leaderboard')}" title="${t('Bảng xếp hạng', 'Leaderboard')}">🏆</a>
       <button class="icon-btn" data-act="sound" aria-label="${t('Âm thanh', 'Sound')}">${sound.muted ? '🔇' : '🔊'}</button>
