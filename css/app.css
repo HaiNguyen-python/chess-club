@@ -1296,3 +1296,5 @@ dialog::backdrop, .result { background: rgba(0, 0, 0, .66); backdrop-filter: blu
 .controls .btn { white-space: nowrap; }
 .demo-tag { top: -15px; left: 16px; }
 .demo-move { bottom: -15px; right: 16px; }
+/* HaiEduTech logo in the header, the same on every HaiEduTech site */
+.brand-logo.hai-logo { background: #fff; padding: 2px; border-radius: 50%; object-fit: contain; box-shadow: 0 0 0 1px var(--bd2); }
