@@ -34,3 +34,7 @@ Online rooms need a signed-in HaiEduTech account, which only works on https://ch
 ## Deploy (GitHub Pages)
 
 Push to `main`; Pages serves the repository root. The `CNAME` file sets the custom domain `chess.haiedutech.com`.
+
+
+## Credits
+Standard chess pieces: the "cburnett" set by Colin M.L. Burnett (Wikimedia Commons, GFDL / BSD / GPL), used under the BSD license (`js/ui/cburnett.js`).
