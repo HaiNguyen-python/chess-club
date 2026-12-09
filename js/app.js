@@ -314,7 +314,7 @@ function competeBand() {
         <a class="btn small" href="#/rank">🏆 ${t('Xem bảng xếp hạng', 'See the leaderboard')}</a></div>`
     : `<div class="cmp-card me-card"><h3>🏅 ${t('Lên bảng xếp hạng!', 'Get on the leaderboard!')}</h3>
         <p>${t('Đăng nhập tài khoản HaiEduTech để nhận sao ⭐, có điểm xếp hạng và cờ quốc gia của bạn.', 'Sign in with HaiEduTech to collect stars ⭐, get a rating and show your country flag.')}</p>
-        <button class="btn primary" data-act="signin">🔑 ${t('Đăng nhập', 'Sign in')}</button> <a class="btn small" href="#/rank">🏆 ${t('Bảng xếp hạng', 'Leaderboard')}</a></div>`;
+        <div class="signin-row"><button class="btn google" data-act="google"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg> ${t('Tiếp tục với Google', 'Continue with Google')}</button> <button class="btn primary" data-act="signin">🔑 ${t('Tài khoản HaiEduTech', 'HaiEduTech account')}</button></div> <a class="btn small" href="#/rank">🏆 ${t('Bảng xếp hạng', 'Leaderboard')}</a></div>`;
   return `<section class="compete">
     <div class="cmp-card quick-card">
       <h3>⚡ ${t('Ghép trận nhanh', 'Quick match')}</h3>
@@ -864,7 +864,7 @@ ACTIONS.settings = () => {
       <label class="switch"><input type="checkbox" data-opt="sound" ${sound.muted ? '' : 'checked'}> ${t('Âm thanh', 'Sound')}</label>
       <h3>${t('Tài khoản (để chơi trực tuyến)', 'Account (for online play)')}</h3>
       <p class="small">${account.signedIn() ? `✅ ${t('Đã đăng nhập tài khoản HaiEduTech.', 'Signed in with HaiEduTech.')}` : t('Chưa đăng nhập. Chơi với máy và chơi chung một máy không cần tài khoản.', 'Not signed in. Playing the computer or on one device needs no account.')}</p>
-      ${account.signedIn() ? `<button class="btn" data-signout>${t('Đăng xuất', 'Sign out')}</button>` : `<button class="btn primary" data-signin>${t('Đăng nhập HaiEduTech', 'Sign in with HaiEduTech')}</button>`}`;
+      ${account.signedIn() ? `<button class="btn" data-signout>${t('Đăng xuất', 'Sign out')}</button>` : `<div class="signin-row"><button class="btn google" data-signin="google"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg> ${t('Tiếp tục với Google', 'Continue with Google')}</button> <button class="btn primary" data-signin>${t('Tài khoản HaiEduTech', 'HaiEduTech account')}</button></div>`}`;
   };
   draw();
   document.body.append(dlg);
@@ -877,7 +877,7 @@ ACTIONS.settings = () => {
     else if (b.dataset.theme) { store.set('gc.theme2', b.dataset.theme); sound.pop(); }
     else if (b.dataset.pieces) { store.set('gc.pieces', b.dataset.pieces); setPieceStyle(b.dataset.pieces); sound.pop(); }
     else if (b.dataset.lang) { setLang(b.dataset.lang); }
-    else if (b.dataset.signin !== undefined) { account.signIn(); return; }
+    else if (b.dataset.signin !== undefined) { account.signIn(b.dataset.signin); return; }
     else if (b.dataset.signout !== undefined) { await account.signOut(); }
     else return;
     draw();
@@ -907,7 +907,7 @@ async function roomScreen(codeArg) {
       <div class="big-emoji">🌏</div><h1>${t('Chơi trực tuyến với bạn bè', 'Play online with friends')}</h1>
       <p>${t('Để vào phòng chơi trực tuyến, hãy đăng nhập tài khoản HaiEduTech. Bạn nhỏ hãy nhờ bố mẹ hoặc thầy cô giúp nhé.', 'To join a live room, sign in with a HaiEduTech account. Kids: ask a parent or teacher to help.')}</p>
       <p class="small">${t('Phòng', 'Room')} <b class="code">${code}</b></p>
-      <button class="btn big primary" data-act="signin">🔑 ${t('Đăng nhập', 'Sign in')}</button>
+      <div class="signin-row"><button class="btn big google" data-act="google"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg> ${t('Tiếp tục với Google', 'Continue with Google')}</button> <button class="btn big primary" data-act="signin">🔑 ${t('Tài khoản HaiEduTech', 'HaiEduTech account')}</button></div>
       <p><a href="#/">${t('Hoặc chơi với máy', 'Or play the computer')}</a></p></section>`);
     return;
   }
@@ -1013,6 +1013,7 @@ function showRating(x, seat, round) {
   setReward(html);
 }
 ACTIONS.signin = () => account.signIn();
+ACTIONS.google = () => account.signIn('google');
 
 // ---------- Quick match ----------
 async function quickScreen(gameId) {
@@ -1021,7 +1022,7 @@ async function quickScreen(gameId) {
   if (!account.signedIn()) {
     shell(`<section class="card center"><div class="big-emoji">⚡</div><h1>${t('Ghép trận nhanh', 'Quick match')}</h1>
       <p>${t('Đăng nhập tài khoản HaiEduTech để gặp người chơi khác và lên bảng xếp hạng. Bạn nhỏ hãy nhờ bố mẹ hoặc thầy cô giúp nhé.', 'Sign in with HaiEduTech to meet other players and climb the leaderboard. Kids: ask a parent or teacher to help.')}</p>
-      <button class="btn big primary" data-act="signin">🔑 ${t('Đăng nhập', 'Sign in')}</button>
+      <div class="signin-row"><button class="btn big google" data-act="google"><svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.8l4-3z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg> ${t('Tiếp tục với Google', 'Continue with Google')}</button> <button class="btn big primary" data-act="signin">🔑 ${t('Tài khoản HaiEduTech', 'HaiEduTech account')}</button></div>
       <p><a href="#/play/${gameId}">${t('Hoặc chơi với máy', 'Or play the computer')}</a></p></section>`);
     return;
   }
@@ -1085,7 +1086,7 @@ async function rankScreen(arg) {
       <div class="pills">${tabs.map(([k, l]) => `<button class="pill big${rankView.kind === k ? ' on' : ''}" data-act="rank-kind" data-kind="${k}">${l}</button>`).join('')}</div>
       ${rankView.kind === 'rating' ? `<div class="pills">${CATALOG.filter((x) => GAMES[x.id]).map((x) => `<button class="pill${rankView.game === x.id ? ' on' : ''}" data-act="rank-game" data-game="${x.id}">${x.icon} ${t(x.vi, x.en)}</button>`).join('')}</div>` : ''}
     </section>
-    ${account.signedIn() ? '' : `<section class="card slim">🔑 ${t('Đăng nhập để có tên trên bảng xếp hạng.', 'Sign in to get your name on the board.')} <button class="btn small primary" data-act="signin">${t('Đăng nhập', 'Sign in')}</button></section>`}
+    ${account.signedIn() ? '' : `<section class="card slim">🔑 ${t('Đăng nhập để có tên trên bảng xếp hạng.', 'Sign in to get your name on the board.')} <button class="btn small google" data-act="google">Google</button> <button class="btn small primary" data-act="signin">${t('Tài khoản HaiEduTech', 'HaiEduTech account')}</button></section>`}
     <section class="rank-list" id="rankList"><div class="spinner" aria-hidden="true"></div></section>
     <section class="rank-rules">
       <h2>${t('Cách nhận sao và điểm', 'How stars and points work')}</h2>
