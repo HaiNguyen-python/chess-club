@@ -8,6 +8,7 @@ import { chessPiece, xiangqiPiece, setPieceStyle } from './ui/pieces.js';
 import { captureFx, checkFx } from './ui/battle.js';
 import { DEFS } from './ui/pieces.js';
 import { cardArt } from './ui/art.js';
+import { iconize, pieceIcon } from './ui/icons.js';
 import { sound } from './ui/sound.js';
 import { confetti, sparkle, calm } from './ui/fx.js';
 import { HOWTO } from './howto.js';
@@ -18,6 +19,7 @@ import { tierOf, challengeFor, LEVEL_STARS } from './rank.js';
 import { createLoto } from './loto-ui.js';
 
 const app = document.getElementById('app');
+iconize(document.body);
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const store = {
@@ -66,10 +68,10 @@ const sideName = (id, side) => { const s = SIDES[id][side]; return t(s.vi, s.en)
 
 // The computer players, one per level.
 const BOTS = [
-  { avatar: '🐣', vi: 'Gà Con', en: 'Little Chick', lvVi: 'Mới tập', lvEn: 'Beginner' },
-  { avatar: '🐶', vi: 'Cún Vui', en: 'Happy Puppy', lvVi: 'Dễ', lvEn: 'Easy' },
-  { avatar: '🤖', vi: 'Rô-bốt Bi', en: 'Robo Bee', lvVi: 'Vừa', lvEn: 'Medium' },
-  { avatar: '🐲', vi: 'Rồng Thông Thái', en: 'Wise Dragon', lvVi: 'Khó', lvEn: 'Hard' },
+  { avatar: '♟', vi: 'Tốt Nhỏ', en: 'Pawn', lvVi: 'Mới tập', lvEn: 'Beginner' },
+  { avatar: '♞', vi: 'Mã Nhanh', en: 'Knight', lvVi: 'Dễ', lvEn: 'Easy' },
+  { avatar: '♜', vi: 'Xe Vững', en: 'Rook', lvVi: 'Vừa', lvEn: 'Medium' },
+  { avatar: '♛', vi: 'Hậu Bậc Thầy', en: 'Queen', lvVi: 'Khó', lvEn: 'Hard' },
 ];
 
 // ---------- The computer player runs in a worker ----------
@@ -107,13 +109,17 @@ function capturedAt(gameId, s) {
   const h = s.history[s.history.length - 1];
   return h && (gameId === 'chess' || gameId === 'xiangqi') ? !!h.u.captured : false;
 }
-// v1.3: classic walnut board and plain pieces by default; the playful look stays in Settings.
-const theme = () => store.get('gc.theme2', 'walnut');
+// v2.0: the standard tournament set on a flat wooden board by default; other looks stay in Settings.
+const theme = () => store.get('gc.theme3', 'club');
 const cute = () => store.get('gc.cute2', '0') === '1';
-const pieceSet = () => store.get('gc.pieces', 'heroes');
+const pieceSet = () => store.get('gc.pieces2', 'standard');
 setPieceStyle(pieceSet());
 
-function avatarHtml(a, cls = '') { return `<span class="ava ${cls}" aria-hidden="true">${esc(AVATARS.includes(a) || BOTS.some((b) => b.avatar === a) ? a : '🙂')}</span>`; }
+const BOT_PIECE = { '♟': 'p', '♞': 'n', '♜': 'r', '♛': 'q' };
+function avatarHtml(a, cls = '') {
+  if (BOT_PIECE[a]) return `<span class="ava bot-ava-c ${cls}" aria-hidden="true">${pieceIcon(BOT_PIECE[a].toUpperCase())}</span>`;
+  return `<span class="ava ${cls}" aria-hidden="true">${esc(AVATARS.includes(a) ? a : '🦊')}</span>`;
+}
 
 // ---------- Router ----------
 let leaveScreen = null;
@@ -159,7 +165,7 @@ document.addEventListener('click', (e) => {
 // ---------- Header shared by all screens ----------
 function header(extra = '') {
   return `<header class="topbar">
-    <a class="brand" href="#/" aria-label="${t('Về trang chính', 'Home')}"><span class="brand-logo" aria-hidden="true">♞</span><span class="brand-text">${t('Câu lạc bộ Cờ', 'Game Club')}<small>HaiEduTech</small></span></a>
+    <a class="brand" href="#/" aria-label="${t('Về trang chính', 'Home')}"><span class="brand-logo" aria-hidden="true">♘</span><span class="brand-text">${t('Câu lạc bộ Cờ', 'Game Club')}<small>HaiEduTech</small></span></a>
     <div class="top-actions">${extra}
       <a class="icon-btn" href="#/rank" aria-label="${t('Bảng xếp hạng', 'Leaderboard')}" title="${t('Bảng xếp hạng', 'Leaderboard')}">🏆</a>
       <button class="icon-btn" data-act="sound" aria-label="${t('Âm thanh', 'Sound')}">${sound.muted ? '🔇' : '🔊'}</button>
@@ -215,22 +221,23 @@ function lobby() {
   <main class="lobby">
     <section class="hero">
       <div class="hero-text">
-        <h1>${t('Cùng chơi, <em>cùng giỏi!</em>', 'Play together, <em>think together!</em>')}</h1>
-        <p>${t('Cờ vua, cờ tướng, ô ăn quan, lô tô và nhiều trò hơn nữa. Chơi với máy, với bạn bên cạnh, hoặc mời bạn bè ở bất kỳ đâu vào chơi trực tiếp.', 'Chess, Xiangqi, Mandarin Squares, Bingo and more. Play the computer, a friend next to you, or invite friends anywhere to a live game.')}</p>
+        <span class="hero-eyebrow"><b>${t('Miễn phí', 'Free')}</b>${t('Không quảng cáo · Chơi ngay, không cần đăng ký', 'No ads · Play now, no sign-up needed')}</span>
+        <h1>${t('Cờ vua, cờ tướng và hơn thế. <em>Chơi với bất kỳ ai, ở bất kỳ đâu.</em>', 'Chess, Xiangqi and more. <em>Play anyone, anywhere.</em>')}</h1>
+        <p>${t('Đấu với máy ở 4 cấp độ, chơi cùng bạn bên cạnh, ghép trận tính điểm với người chơi khắp thế giới, hoặc mời bạn bè vào phòng riêng.', 'Train against the computer at four levels, play a friend on the same screen, meet rated opponents from around the world, or invite friends to a private room.')}</p>
         <div class="hero-btns">
-          <a class="btn big primary" href="#/play/chess">♞ ${t('Chơi cờ vua', 'Play chess')}</a>
+          <a class="btn big primary" href="#/play/chess">♘ ${t('Chơi cờ vua', 'Play chess')}</a>
           <a class="btn big sun" href="#/quick/chess">⚡ ${t('Ghép trận nhanh', 'Quick match')}</a>
-          <button class="btn big" data-act="new-room">🌏 ${t('Mời bạn bè', 'Invite friends')}</button>
+          <button class="btn big" data-act="new-room">👥 ${t('Mời bạn bè', 'Invite a friend')}</button>
         </div>
         <ul class="trust">
-          <li><b>${liveGames}</b> ${t('trò chơi', 'games')}</li>
-          <li>💸 ${t('Miễn phí', 'Free')}</li>
-          <li>🛡️ ${t('An toàn cho trẻ', 'Safe for kids')}</li>
+          <li>♙ <b>${liveGames}</b> ${t('trò chơi', 'games')}</li>
+          <li>🌐 ${t('Người chơi khắp thế giới', 'Players worldwide')}</li>
+          <li>🛡️ ${t('An toàn cho trẻ em', 'Safe for young players')}</li>
           <li class="live" id="heroOnline"><span class="live-dot"></span>${t('Đang online', 'Online now')}</li>
         </ul>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="demo theme-walnut"><div class="demo-board" id="demoBoard"></div>
+        <div class="demo theme-club"><div class="demo-board" id="demoBoard"></div>
           <span class="demo-tag"><span class="live-dot"></span>${t('Ván minh hoạ', 'Live demo')}</span>
           <span class="demo-move" id="demoMove"></span></div>
       </div>
@@ -323,9 +330,9 @@ function competeBand() {
       <p class="online-now" id="onlineNow"></p>
     </div>
     <div class="cmp-card challenge-card c-${info(ch.game).color}">
-      <span class="ch-bot" aria-hidden="true">${bot.avatar}</span>
+      <span class="ch-bot" aria-hidden="true">${pieceIcon(BOT_PIECE[bot.avatar])}</span>
       <h3>🎯 ${t('Thử thách hôm nay', "Today's challenge")}</h3>
-      <p>${t(`Thắng ${bot.vi} ${bot.avatar} (${bot.lvVi}) ở ${info(ch.game).vi}`, `Beat ${bot.en} ${bot.avatar} (${bot.lvEn}) at ${info(ch.game).en}`)}</p>
+      <p>${t(`Thắng máy ${bot.vi} (${bot.lvVi}) ở ${info(ch.game).vi}`, `Beat the ${bot.en} bot (${bot.lvEn}) at ${info(ch.game).en}`)}</p>
       <p class="reward">${done ? `✅ ${t('Đã hoàn thành! Quay lại ngày mai nhé.', 'Done! Come back tomorrow.')}` : `🎁 +5 ⭐ ${t('thưởng', 'bonus')}`}</p>
       <button class="btn primary" data-act="challenge">${done ? t('Chơi lại', 'Play again') : t('Nhận thử thách!', 'Take the challenge!')}</button>
     </div>
@@ -390,7 +397,7 @@ function setupScreen(gameId) {
       <div class="opt ${setup.mode === 'ai' ? '' : 'hidden'}">
         <h2>${t('Độ khó', 'Level')}</h2>
         <div class="bots">${BOTS.map((b, i) => `<button class="bot${setup.level === i ? ' on' : ''}" data-act="pick" data-group="level" data-value="${i}" aria-pressed="${setup.level === i}">
-          <span class="bot-ava" aria-hidden="true">${b.avatar}</span><span class="bot-name">${t(b.vi, b.en)}</span><span class="bot-lv">${t(b.lvVi, b.lvEn)} · ${t('thắng', 'win')} +${LEVEL_STARS[i]}⭐</span></button>`).join('')}</div>
+          <span class="bot-ava" aria-hidden="true">${pieceIcon(BOT_PIECE[b.avatar].toUpperCase())}</span><span class="bot-name">${t(b.vi, b.en)}</span><span class="bot-lv">${t(b.lvVi, b.lvEn)} · ${t('thắng', 'win')} +${LEVEL_STARS[i]}⭐</span></button>`).join('')}</div>
         <h2>${t('Bạn cầm quân', 'You play')}</h2>
         <div class="pills">${sides.map(([v, l]) => pill('side', v, l, setup.side === v)).join('')}</div>
       </div>
@@ -843,7 +850,7 @@ ACTIONS.settings = () => {
   const dlg = document.createElement('dialog');
   dlg.className = 'settings';
   const draw = () => {
-    const themes = [['walnut', t('Gỗ óc chó', 'Walnut')], ['maple', t('Gỗ phong', 'Maple')], ['green', t('Thi đấu', 'Tournament')], ['slate', t('Đá xám', 'Slate')], ['candy', t('Kẹo ngọt (trẻ em)', 'Candy (kids)')]];
+    const themes = [['club', t('Gỗ phẳng', 'Club')], ['walnut', t('Gỗ óc chó', 'Walnut')], ['maple', t('Gỗ phong', 'Maple')], ['green', t('Thi đấu', 'Tournament')], ['slate', t('Đá xám', 'Slate')], ['candy', t('Kẹo ngọt (trẻ em)', 'Candy (kids)')]];
     dlg.innerHTML = `<div class="set-head"><h2>⚙️ ${t('Hồ sơ và cài đặt', 'Profile and settings')}</h2><button class="icon-btn" data-x aria-label="${t('Đóng', 'Close')}">✕</button></div>
       <div class="me-preview">${avatarHtml(profile.avatar, 'huge')}<b>${esc(nickname(profile))}</b></div>
       <h3>${t('Chọn con vật của bạn', 'Pick your animal')}</h3>
@@ -858,7 +865,7 @@ ACTIONS.settings = () => {
       <h3>${t('Bàn cờ vua', 'Chess board')}</h3>
       <div class="pills">${themes.map(([k, l]) => `<button class="pill${theme() === k ? ' on' : ''}" data-theme="${k}">${l}</button>`).join('')}</div>
       <h3>${t('Bộ quân cờ vua', 'Chess pieces')}</h3>
-      <div class="pills"><button class="pill${pieceSet() === 'heroes' ? ' on' : ''}" data-pieces="heroes">⚔️ ${t('Chiến binh', 'Heroes')}</button><button class="pill${pieceSet() === 'classic' ? ' on' : ''}" data-pieces="classic">♞ ${t('Cổ điển', 'Classic')}</button></div>
+      <div class="pills"><button class="pill${pieceSet() === 'standard' ? ' on' : ''}" data-pieces="standard">${t('Tiêu chuẩn', 'Standard')}</button><button class="pill${pieceSet() === 'heroes' ? ' on' : ''}" data-pieces="heroes">${t('Chiến binh', 'Heroes')}</button><button class="pill${pieceSet() === 'classic' ? ' on' : ''}" data-pieces="classic">${t('Gỗ 3D', '3D wood')}</button></div>
       <label class="switch"><input type="checkbox" data-opt="cute" ${cute() ? 'checked' : ''}> ${t('Quân cờ có mặt cười', 'Smiley chess pieces')}</label>
       <label class="switch"><input type="checkbox" data-opt="calm" ${calm() ? 'checked' : ''}> ${t('Hiệu ứng nhẹ nhàng (ít chuyển động)', 'Calm effects (less motion)')}</label>
       <label class="switch"><input type="checkbox" data-opt="sound" ${sound.muted ? '' : 'checked'}> ${t('Âm thanh', 'Sound')}</label>
@@ -874,8 +881,8 @@ ACTIONS.settings = () => {
     if (b.dataset.x !== undefined) { dlg.close(); dlg.remove(); refresh(); return; }
     if (b.dataset.ava) { profile.avatar = b.dataset.ava; saveProfile(profile); syncProfile(); sound.pop(); }
     else if (b.dataset.adj) { profile.adj = Number(b.dataset.adj); saveProfile(profile); syncProfile(); sound.pop(); }
-    else if (b.dataset.theme) { store.set('gc.theme2', b.dataset.theme); sound.pop(); }
-    else if (b.dataset.pieces) { store.set('gc.pieces', b.dataset.pieces); setPieceStyle(b.dataset.pieces); sound.pop(); }
+    else if (b.dataset.theme) { store.set('gc.theme3', b.dataset.theme); sound.pop(); }
+    else if (b.dataset.pieces) { store.set('gc.pieces2', b.dataset.pieces); setPieceStyle(b.dataset.pieces); sound.pop(); }
     else if (b.dataset.lang) { setLang(b.dataset.lang); }
     else if (b.dataset.signin !== undefined) { account.signIn(b.dataset.signin); return; }
     else if (b.dataset.signout !== undefined) { await account.signOut(); }
@@ -1091,7 +1098,7 @@ async function rankScreen(arg) {
     <section class="rank-rules">
       <h2>${t('Cách nhận sao và điểm', 'How stars and points work')}</h2>
       <ul>
-        <li>🤖 ${t('Thắng máy: Gà Con +1⭐, Cún Vui +2⭐, Rô-bốt Bi +3⭐, Rồng +5⭐ (tối đa 60⭐ mỗi ngày).', 'Beat the computer: Chick +1⭐, Puppy +2⭐, Robo +3⭐, Dragon +5⭐ (up to 60⭐ a day).')}</li>
+        <li>🤖 ${t('Thắng máy: Tốt +1⭐, Mã +2⭐, Xe +3⭐, Hậu +5⭐ (tối đa 60⭐ mỗi ngày).', 'Beat the computer: Pawn +1⭐, Knight +2⭐, Rook +3⭐, Queen +5⭐ (up to 60⭐ a day).')}</li>
         <li>🎯 ${t('Thử thách hôm nay: +5⭐ thưởng.', "Today's challenge: +5⭐ bonus.")}</li>
         <li>⚡ ${t('Thắng người chơi khác: +3⭐ (thắng người hạng cao hơn: +5⭐), hòa +1⭐, và điểm xếp hạng thay đổi theo đối thủ.', 'Beat another player: +3⭐ (beat a higher-rated player: +5⭐), draw +1⭐, and your rating changes by your opponent.')}</li>
         <li>🏅 ${t('Hạng: 🥉 Đồng → 🥈 Bạc (1100) → 🥇 Vàng (1250) → 💎 Kim cương (1400) → 👑 Huyền thoại (1600).', 'Ranks: 🥉 Bronze → 🥈 Silver (1100) → 🥇 Gold (1250) → 💎 Diamond (1400) → 👑 Legend (1600).')}</li>

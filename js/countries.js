@@ -15,7 +15,7 @@ export function countryName(code) {
 
 /** A flag picture (emoji flags do not show on Windows, so small images are used). */
 export function flag(code, cls = '') {
-  if (!isCountry(code)) return `<span class="flag none ${cls}" aria-hidden="true">🏳️</span>`;
+  if (!isCountry(code)) return '';
   const c = code.toLowerCase();
   return `<img class="flag ${cls}" src="https://flagcdn.com/w40/${c}.png" srcset="https://flagcdn.com/w80/${c}.png 2x" width="24" height="18" alt="${code}" title="${countryName(code)}" loading="lazy">`;
 }
