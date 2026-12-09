@@ -3,6 +3,7 @@
 // wooden xiangqi discs, ink caro marks and glass Connect Four discs.
 // The friendly faces are still available as an option ("cute" style) for young players.
 import { GLYPH } from '../games/xiangqi.js';
+import { CBURNETT } from './cburnett.js';
 
 /** Gradients and filters every board SVG includes once. */
 export const DEFS = `
@@ -31,6 +32,7 @@ export const DEFS = `
   <linearGradient id="hBs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4d57"/><stop offset="1" stop-color="#16171b"/></linearGradient>
   <radialGradient id="hOrbW" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#8fd3ff"/><stop offset="1" stop-color="#1e6fd9"/></radialGradient>
   <radialGradient id="hOrbB" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff2c4"/><stop offset=".4" stop-color="#ff5a3c"/><stop offset="1" stop-color="#8a0d18"/></radialGradient>
+  <filter id="pcShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.4" flood-color="#000" flood-opacity=".28"/></filter>
   <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1.5" dy="3.5" stdDeviation="2.2" flood-color="#000" flood-opacity=".45"/></filter>
   <filter id="grain" x="0" y="0" width="100%" height="100%">
@@ -99,12 +101,19 @@ const STYLE = [
   { fill: 'url(#gB)', stroke: '#000', line: '#a8a3ad', top: 'url(#gBtop)', eye: '#e9e4d8' },
 ];
 
-/** Which chess set to draw: 'heroes' (armored figures, the default) or 'classic'. */
-let pieceStyle = 'heroes';
-export const setPieceStyle = (st) => { pieceStyle = st === 'classic' ? 'classic' : 'heroes'; };
+/** Which chess set to draw: 'standard' (tournament pieces, the default), 'classic' (3D wood) or 'heroes'. */
+let pieceStyle = 'standard';
+export const setPieceStyle = (st) => { pieceStyle = ['classic', 'heroes'].includes(st) ? st : 'standard'; };
+
+/** The standard tournament set, scaled from its 45 x 45 box into the 100 x 100 piece box. */
+function standardPiece(p) {
+  const white = p === p.toUpperCase();
+  return `<g class="pc std ${white ? 'pc-w' : 'pc-b'}" filter="url(#pcShadow)"><g transform="translate(-.5 1) scale(2.2222)">${CBURNETT[p]}</g></g>`;
+}
 
 /** A chess piece: p = 'P' / 'k' etc. (upper case white). */
 export function chessPiece(p, cute = false) {
+  if (pieceStyle === 'standard' && !cute) return standardPiece(p);
   if (pieceStyle === 'heroes') return heroPiece(p);
   const type = p.toLowerCase(), side = p === type ? 1 : 0;
   const st = STYLE[side];
