@@ -17,7 +17,9 @@ export function countryName(code) {
 export function flag(code, cls = '') {
   if (!isCountry(code)) return '';
   const c = code.toLowerCase();
-  return `<img class="flag ${cls}" src="https://flagcdn.com/w40/${c}.png" srcset="https://flagcdn.com/w80/${c}.png 2x" width="24" height="18" alt="${code}" title="${countryName(code)}" loading="lazy">`;
+  // If the flag picture cannot load (offline, blocked), show the emoji flag instead of a broken image.
+  const emoji = String.fromCodePoint(...[...code.toUpperCase()].map((ch) => 127397 + ch.charCodeAt(0)));
+  return `<img class="flag ${cls}" src="https://flagcdn.com/w40/${c}.png" srcset="https://flagcdn.com/w80/${c}.png 2x" width="24" height="18" alt="${code}" title="${countryName(code)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${emoji}'))">`;
 }
 
 /** A first guess from the browser's language, for example vi-VN -> VN, fi-FI -> FI, vi -> VN. */

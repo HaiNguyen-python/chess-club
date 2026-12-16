@@ -22,5 +22,8 @@ export const REASONS = {
   full: ['Hòa: bàn cờ đã đầy', 'Draw: the board is full'],
   resign: ['Đã xin thua', 'Resigned'],
   left: ['Người chơi kia đã rời phòng', 'The other player left'],
+  blocked: ['Hết đường đi', 'No moves left'],
+  wipeout: ['Ăn hết quân!', 'Every piece captured!'],
+  quiet: ['Hòa: 40 nước không ăn quân, không đi quân thường', 'Draw: 40 moves with no capture'],
   mandarins: ['Hết quan, dân rải về nhà: đếm điểm!', 'Both mandarins are taken: count the stones!'],
 };

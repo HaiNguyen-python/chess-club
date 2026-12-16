@@ -46,6 +46,16 @@ export const HOWTO = {
       ['Hết sỏi bên mình thì lấy 5 viên đã ăn rải lại. Hết cả hai quan thì đếm điểm.', 'If your side is empty, put back 5 of your stones. When both mandarins are taken, count the points.'],
     ],
   },
+  checkers: {
+    goal: ['Ăn hết quân của bạn, hoặc dồn bạn đến khi không còn nước đi.', 'Capture all of the other pieces, or leave your friend with no move to make.'],
+    steps: [
+      ['Quân chỉ đứng trên ô tối. Đỏ đi trước, mỗi lượt đi chéo 1 ô về phía trước.', 'Pieces stay on the dark squares. Red goes first; each turn a piece steps 1 square diagonally forward.'],
+      ['Ăn quân: nhảy chéo qua quân bạn sang ô trống ngay sau. Nếu ăn được thì bắt buộc phải ăn!', 'Capture by jumping diagonally over an enemy piece onto the empty square behind it. If you can capture, you must!'],
+      ['Sau khi nhảy, nếu còn ăn tiếp được thì nhảy tiếp trong cùng một lượt.', 'After a jump, keep jumping in the same turn while you can.'],
+      ['Lên đến hàng cuối bên kia, quân được phong vua 👑 và đi được cả tiến lẫn lùi.', 'Reach the far row and the piece is crowned king 👑: kings move forwards and backwards.'],
+      ['Chạm vào một quân để thấy các ô nó đi được. Vòng đỏ là nước ăn quân.', 'Tap a piece to see where it can go. A red ring marks a capture.'],
+    ],
+  },
   loto: {
     goal: ['Dò số trên vé. Hàng nào đủ 5 số được gọi thì bấm "KINH!" để thắng.', 'Mark the called numbers. Fill a whole row of 5 and press "BINGO!" to win.'],
     steps: [

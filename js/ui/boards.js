@@ -3,7 +3,7 @@
 //
 // view = { s, flip, selected, targets: [{to, capture}], last: {from, to} | cell, check, win: [cells],
 //          hint: {from, to} | cell, anim: {from, to}, cute, canPlay, turn }
-import { DEFS, chessPiece, xiangqiPiece, caroMark, disc } from './pieces.js';
+import { DEFS, chessPiece, xiangqiPiece, caroMark, disc, checkerPiece } from './pieces.js';
 import { COLS as C4C, ROWS as C4R } from '../games/connect4.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -11,6 +11,7 @@ const NS = 'http://www.w3.org/2000/svg';
 /** Geometry per game: size of the drawing and where each cell sits. */
 const GEO = {
   chess: { w: 840, h: 840, cols: 8, rows: 8, cell: 100, ox: 20, oy: 20, grid: 'squares' },
+  checkers: { w: 840, h: 840, cols: 8, rows: 8, cell: 100, ox: 20, oy: 20, grid: 'squares' },
   xiangqi: { w: 940, h: 1040, cols: 9, rows: 10, cell: 100, ox: 70, oy: 70, grid: 'points' },
   caro: null, // depends on board size
   connect4: { w: 760, h: 760, cols: C4C, rows: C4R, cell: 100, ox: 30, oy: 130, grid: 'squares' },
@@ -127,6 +128,7 @@ export function createBoard(container, gameId) {
     svg.setAttribute('viewBox', `0 0 ${g.w} ${g.h}`);
     const parts = [DEFS];
     if (gameId === 'chess') parts.push(chessBoard(v));
+    else if (gameId === 'checkers') parts.push(chessBoard(v, (p) => checkerPiece(p), 0.86));
     else if (gameId === 'xiangqi') parts.push(xiangqiBoard(v));
     else if (gameId === 'caro') parts.push(caroBoard(v));
     else if (gameId === 'oanquan') parts.push(oanquanBoard(v));
@@ -231,7 +233,7 @@ export function createBoard(container, gameId) {
   }
 
   // ---------- Chess ----------
-  function chessBoard(v) {
+  function chessBoard(v, drawPiece = (p) => chessPiece(p, v.cute), pieceScale = 0.94) {
     const out = [`<rect class="frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="18"/>`,
       `<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="18" filter="url(#grain)"/>`];
     const last = v.last || {};
@@ -248,7 +250,7 @@ export function createBoard(container, gameId) {
     out.push(`<rect class="sq-grain grain" x="${g.ox}" y="${g.oy}" width="800" height="800" filter="url(#grain)"/>`,
       `<rect class="inlay" x="${g.ox - 4}" y="${g.oy - 4}" width="808" height="808" rx="2"/>`);
     out.push(coordsChess(v));
-    out.push(pieceLayer(v, (p) => chessPiece(p, v.cute), 0.94));
+    out.push(pieceLayer(v, drawPiece, pieceScale));
     out.push(targetLayer(v, 50));
     return out.join('');
   }

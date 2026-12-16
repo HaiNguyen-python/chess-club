@@ -201,7 +201,7 @@ main.play { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.2
 .theme-wood { --sq-l: #f6dfb6; --sq-d: #c48a58; --frame: #7a4a24; --coord-l: #9a6334; --coord-d: #fbe9cc; }
 .theme-ocean { --sq-l: #e4f8ff; --sq-d: #66b6ec; --frame: #1f6fb5; --coord-l: #3087c6; --coord-d: #fff; }
 .theme-space { --sq-l: #d9d4ff; --sq-d: #6a5bd6; --frame: #2a1d6e; --coord-l: #5b4bc4; --coord-d: #efeaff; }
-.board-chess .frame { fill: var(--frame); }
+.board-chess .frame, .board-checkers .frame { fill: var(--frame); }
 .sq-l { fill: var(--sq-l); } .sq-d { fill: var(--sq-d); }
 .sq-last { fill: #ffe066; opacity: .55; }
 .sq-sel { fill: #7cf0c5; opacity: .75; }
@@ -417,7 +417,7 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01ms
 .board-svg .frame { filter: drop-shadow(0 0 0 transparent); }
 .board { position: relative; }
 .board::after { content: ''; position: absolute; inset: 0; border-radius: 28px; pointer-events: none; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), inset 0 -4px 0 rgba(0, 0, 0, .12); }
-.board-chess::after, .board-caro::after { border-radius: 26px; }
+.board-chess::after, .board-checkers::after, .board-caro::after { border-radius: 26px; }
 .xq-paper { fill: url(#gPaper); }
 .caro-paper { fill: url(#gCaro); }
 .board-oanquan::after { border-radius: 40px; }
@@ -701,7 +701,7 @@ dialog::backdrop { background: rgba(5, 8, 16, .7); backdrop-filter: blur(4px); }
 .theme-ocean { --sq-l: #dfe3e8; --sq-d: #7c8796; --frame: #1f2532; --coord-l: #6b7686; --coord-d: #eef1f4; --grain: .12; }
 .theme-space { --sq-l: #d9d4ff; --sq-d: #6a5bd6; --frame: #2a1d6e; --coord-l: #5b4bc4; --coord-d: #efeaff; --grain: 0; }
 .theme-candy { --grain: 0; }
-.board-chess .frame { fill: var(--frame, url(#gFrame)); }
+.board-chess .frame, .board-checkers .frame { fill: var(--frame, url(#gFrame)); }
 .grain { pointer-events: none; }
 .sq-grain { opacity: var(--grain, .5); mix-blend-mode: multiply; }
 .frame-grain { opacity: .45; }
@@ -1298,3 +1298,10 @@ dialog::backdrop, .result { background: rgba(0, 0, 0, .66); backdrop-filter: blu
 .demo-move { bottom: -15px; right: 16px; }
 /* HaiEduTech logo in the header, the same on every HaiEduTech site */
 .brand-logo.hai-logo { background: #fff; padding: 2px; border-radius: 50%; object-fit: contain; box-shadow: 0 0 0 1px var(--bd2); }
+
+/* ---------- Checkers (v2.1) ---------- */
+.ck-chip { display: inline-flex; align-items: center; gap: .3em; }
+.ck-dot { display: inline-block; width: .85em; height: .85em; border-radius: 50%; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .35); }
+.ck-dot-r { background: radial-gradient(circle at 35% 30%, #ff8f8a, #d8283c 55%, #7d0d1d); }
+.ck-dot-b { background: radial-gradient(circle at 35% 30%, #6b6b70, #26262b 50%, #050507); border: 1px solid rgba(255, 255, 255, .25); }
+.board-checkers .pc-wrap.lifted .ck-piece { filter: drop-shadow(0 0 6px rgba(255, 215, 120, .9)); }

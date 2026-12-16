@@ -4,7 +4,7 @@ import { GAMES, CATALOG, SIDES } from './games/index.js';
 import { t, getLang, setLang, onLang, REASONS } from './i18n.js';
 import { AVATARS, ADJ_COUNT, loadProfile, saveProfile, nickname, addResult, stats } from './profile.js';
 import { createBoard } from './ui/boards.js';
-import { chessPiece, xiangqiPiece, setPieceStyle } from './ui/pieces.js';
+import { chessPiece, xiangqiPiece, setPieceStyle, checkerPiece } from './ui/pieces.js';
 import { captureFx, checkFx } from './ui/battle.js';
 import { DEFS } from './ui/pieces.js';
 import { cardArt } from './ui/art.js';
@@ -31,7 +31,7 @@ let profile = loadProfile();
 // What the server knows about the signed-in player (ratings, stars this week...); null when signed out.
 let me = null;
 const myRating = (game) => (me && me.ratings && me.ratings[game] ? me.ratings[game].rating : 1000);
-const myRatings = () => Object.fromEntries(['chess', 'xiangqi', 'caro', 'connect4'].map((g) => [g, myRating(g)]));
+const myRatings = () => Object.fromEntries(['chess', 'xiangqi', 'caro', 'connect4', 'oanquan', 'checkers'].map((g) => [g, myRating(g)]));
 async function loadMe() {
   if (!account.signedIn()) { me = null; return; }
   try {
@@ -91,7 +91,7 @@ function lastMove(gameId, s) {
   const h = s.history[s.history.length - 1];
   if (h === undefined) return null;
   if (gameId === 'oanquan') return { cell: h.m.c };
-  return gameId === 'chess' || gameId === 'xiangqi' ? { from: h.u.m.from, to: h.u.m.to } : h;
+  return gameId === 'chess' || gameId === 'xiangqi' || gameId === 'checkers' ? { from: h.u.m.from, to: h.u.m.to } : h;
 }
 function checkSquare(gameId, s) {
   const game = GAMES[gameId];
@@ -99,7 +99,7 @@ function checkSquare(gameId, s) {
   return s.board.indexOf(s.turn === 0 ? 'K' : 'k');
 }
 function moveLabels(gameId, s) {
-  if (gameId === 'chess' || gameId === 'xiangqi' || gameId === 'oanquan') return s.history.map((h) => h.note);
+  if (gameId === 'chess' || gameId === 'xiangqi' || gameId === 'oanquan' || gameId === 'checkers') return s.history.map((h) => h.note);
   if (gameId === 'caro') return s.history.map((i) => 'ABCDEFGHJKLMNOPQRST'[i % s.size] + (s.size - Math.floor(i / s.size)));
   return s.history.map((i) => t('Cột ', 'Col ') + ((i % 7) + 1));
 }
@@ -107,6 +107,7 @@ function moveLabels(gameId, s) {
 const pointCell = (last) => (last === null || last === undefined ? -1 : typeof last === 'object' ? (last.to ?? last.cell ?? -1) : last);
 function capturedAt(gameId, s) {
   const h = s.history[s.history.length - 1];
+  if (h && gameId === 'checkers') return h.u.caps.length > 0;
   return h && (gameId === 'chess' || gameId === 'xiangqi') ? !!h.u.captured : false;
 }
 // v2.0: the standard tournament set on a flat wooden board by default; other looks stay in Settings.
@@ -356,7 +357,7 @@ function drawOnline() {
     const counts = {};
     list.forEach((c) => { if (c) counts[c] = (counts[c] || 0) + 1; });
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
-    el.innerHTML = `<span class="live-dot" aria-hidden="true"></span>${list.length} ${t('người đang online', 'players online now')} ${top.map(([c]) => flag(c)).join('')}`;
+    el.innerHTML = `<span class="live-dot" aria-hidden="true"></span>${list.length} ${t('người đang online', list.length === 1 ? 'player online now' : 'players online now')} ${top.map(([c]) => flag(c)).join('')}`;
   }).catch(() => {});
 }
 ACTIONS['new-room'] = async () => { const { newCode } = await import('./net/room.js'); go(`#/room/${newCode()}`); };
@@ -513,7 +514,7 @@ function viewFor(gameId, s, extra) {
 }
 function targetsFor(gameId, s, from) {
   if (from < 0) return [];
-  return GAMES[gameId].moves(s).filter((m) => m.from === from).map((m) => ({ to: m.to, capture: !!s.board[m.to] || m.flag === 'ep' }))
+  return GAMES[gameId].moves(s).filter((m) => m.from === from).map((m) => ({ to: m.to, capture: !!s.board[m.to] || m.flag === 'ep' || !!(m.caps && m.caps.length) }))
     .filter((x, i, a) => a.findIndex((y) => y.to === x.to) === i);
 }
 function canPlayLocal() {
@@ -542,14 +543,14 @@ function updateLocal() {
   $('#controls').innerHTML = `
     <button class="btn" data-act="undo" ${plies === 0 || G.thinking ? 'disabled' : ''}>↩️ ${t('Đi lại', 'Undo')}</button>
     <button class="btn" data-act="hint" ${!canPlayLocal() ? 'disabled' : ''}>💡 ${t('Gợi ý', 'Hint')}</button>
-    ${gameId === 'chess' || gameId === 'xiangqi' ? `<button class="btn" data-act="flip">🔄 ${t('Xoay bàn', 'Flip')}</button>` : ''}
+    ${gameId === 'chess' || gameId === 'xiangqi' || gameId === 'checkers' ? `<button class="btn" data-act="flip">🔄 ${t('Xoay bàn', 'Flip')}</button>` : ''}
     <button class="btn" data-act="restart">✨ ${t('Ván mới', 'New game')}</button>
     <a class="btn ghost" href="#/play/${gameId}">⚙️ ${t('Đổi cách chơi', 'Change setup')}</a>`;
   renderMoves(gameId, s);
 }
 function renderMoves(gameId, s) {
   const list = moveLabels(gameId, s);
-  const two = gameId === 'chess' || gameId === 'xiangqi';
+  const two = gameId === 'chess' || gameId === 'xiangqi' || gameId === 'checkers';
   const ol = $('#moveList');
   if (!ol) return;
   if (two) {
@@ -563,6 +564,12 @@ function renderMoves(gameId, s) {
 const PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, h: 4, e: 2, a: 2, c: 4.5 };
 function sideExtra(gameId, s, side) {
   if (gameId === 'oanquan') return `<span class="score-chip" title="${t('Điểm', 'Points')}">🪨 ${s.score[side]}</span>`;
+  if (gameId === 'checkers') {
+    // Pieces this side has jumped, from the move history.
+    let n = 0;
+    for (const h of s.history) if (h.u.piece && ((h.u.piece === 'r' || h.u.piece === 'R') ? 0 : 1) === side) n += h.u.caps.length;
+    return n ? `<span class="score-chip ck-chip" title="${t('Quân đã ăn', 'Captured')}"><i class="ck-dot ck-dot-${side ? 'r' : 'b'}" aria-hidden="true"></i>× ${n}</span>` : '';
+  }
   if (gameId !== 'chess' && gameId !== 'xiangqi') return '';
   // Pieces this side has captured, from the move history.
   const took = [];
@@ -619,7 +626,7 @@ function pickMove(gameId, s, selected, i, select) {
   const legal = game.moves(s);
   if (selected >= 0) {
     const ms = legal.filter((m) => m.from === selected && m.to === i);
-    if (ms.length === 1) return ms[0];
+    if (ms.length === 1 || (ms.length > 1 && gameId === 'checkers')) return ms.sort((a, b) => (b.caps ? b.caps.length : 0) - (a.caps ? a.caps.length : 0))[0];
     if (ms.length > 1) return ms;
   }
   if (legal.some((m) => m.from === i)) { sound.pick(); select(i === selected ? -1 : i); return undefined; }
@@ -654,6 +661,10 @@ function feedback(gameId, s, point) {
   else if (gameId === 'connect4') sound.drop();
   else sound.move();
   if (captured && point) sparkle(point.x, point.y);
+  if (gameId === 'checkers' && captured && board) {
+    const h = s.history[s.history.length - 1];
+    h.u.caps.forEach((c, k) => setTimeout(() => captureFx(board, c.i, checkerPiece(c.p), c.p.toLowerCase() === 'r' ? '#d9304a' : '#c9c6cf'), k * 140));
+  }
   // Battle effects for chess and xiangqi: the taken piece breaks apart, a check strikes the king.
   if ((gameId === 'chess' || gameId === 'xiangqi') && board) {
     const h = s.history[s.history.length - 1];
@@ -1258,7 +1269,7 @@ function drawRoomGame() {
   const room = R.room, st = room.state, gameId = st.game, s = room.position;
   const seat = room.seat;
   const players = roomPlayers(room);
-  const flip = seat === 1 && (gameId === 'chess' || gameId === 'xiangqi' || gameId === 'oanquan');
+  const flip = seat === 1 && (gameId === 'chess' || gameId === 'xiangqi' || gameId === 'oanquan' || gameId === 'checkers');
   const turn = GAMES[gameId].turn(s);
   const canPlay = st.status === 'playing' && seat === turn && !R.animating;
   board.render(viewFor(gameId, s, { flip, selected: R.selected, targets: canPlay ? targetsFor(gameId, s, R.selected) : [], anim: R.anim, canPlay, win: st.result && st.result.cells }));
@@ -1333,7 +1344,7 @@ function showReaction({ emoji, by }) {
   const room = R.room;
   const seat = room.state.seats.indexOf(by);
   let x = innerWidth / 2, y = innerHeight - 80;
-  const flip = room.seat === 1 && (room.state.game === 'chess' || room.state.game === 'xiangqi' || room.state.game === 'oanquan');
+  const flip = room.seat === 1 && (room.state.game === 'chess' || room.state.game === 'xiangqi' || room.state.game === 'oanquan' || room.state.game === 'checkers');
   const card = seat >= 0 && $('.play') ? (seat === (flip ? 0 : 1) ? $('#pTop') : $('#pBottom')) : null;
   if (card) { const b = card.getBoundingClientRect(); x = b.left + 40; y = b.top + b.height / 2; }
   const m = room.members.find((p) => p.key === by);

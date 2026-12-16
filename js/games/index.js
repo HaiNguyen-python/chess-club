@@ -4,8 +4,9 @@ import { xiangqi } from './xiangqi.js';
 import { caro } from './caro.js';
 import { connect4 } from './connect4.js';
 import { oanquan } from './oanquan.js';
+import { checkers } from './checkers.js';
 
-export const GAMES = { chess, xiangqi, caro, connect4, oanquan };
+export const GAMES = { chess, xiangqi, caro, connect4, oanquan, checkers };
 
 /** Lobby cards, in display order. `soon` games are shown as coming next. */
 export const CATALOG = [
@@ -15,8 +16,8 @@ export const CATALOG = [
   { id: 'connect4', icon: '●', color: 'sun', vi: 'Bốn liên tiếp', en: 'Connect Four', tagVi: 'Thả đĩa, nối bốn đĩa là thắng!', tagEn: 'Drop discs and connect four!', age: '4+' },
   { id: 'oanquan', icon: '◐', color: 'leaf', vi: 'Ô ăn quan', en: 'Mandarin Squares', tagVi: 'Rải sỏi, ăn quan: trò dân gian Việt Nam!', tagEn: 'A Vietnamese folk game: sow stones, capture the mandarins!', age: '5+', isNew: true },
   { id: 'loto', icon: '🎱', color: 'rose', vi: 'Lô tô', en: 'Bingo', tagVi: 'Nghe gọi số, dò vé, hô "Kinh!" là thắng!', tagEn: 'Listen to the caller, mark your ticket and shout "Bingo!"', age: '4+', isNew: true, party: true },
+  { id: 'checkers', icon: '◎', color: 'violet', vi: 'Cờ đam', en: 'Checkers', tagVi: 'Nhảy chéo qua quân bạn để ăn, lên hàng cuối thành vua!', tagEn: 'Jump diagonally to capture. Reach the far row to be crowned!', age: '6+', isNew: true },
   { id: 'ludo', icon: '🎲', color: 'sky', vi: 'Cờ cá ngựa', en: 'Ludo', tagVi: '2-4 người, gieo xúc xắc', tagEn: '2-4 players with dice', soon: true },
-  { id: 'checkers', icon: '◎', color: 'violet', vi: 'Cờ đam', en: 'Checkers', tagVi: 'Nhảy qua quân bạn để ăn', tagEn: 'Jump to capture', soon: true },
 ];
 
 /** Names of the two sides in each game. */
@@ -26,4 +27,5 @@ export const SIDES = {
   caro: [{ vi: 'X', en: 'X' }, { vi: 'O', en: 'O' }],
   connect4: [{ vi: 'Đỏ', en: 'Red' }, { vi: 'Vàng', en: 'Yellow' }],
   oanquan: [{ vi: 'Phe Xanh', en: 'Green' }, { vi: 'Phe Cam', en: 'Orange' }],
+  checkers: [{ vi: 'Đỏ', en: 'Red' }, { vi: 'Đen', en: 'Black' }],
 };

@@ -250,3 +250,24 @@ export function disc(player) {
     <circle cx="50" cy="50" r="27" fill="none" stroke="#fff" stroke-width="1.2" opacity=".18"/>
     <path d="M27 36 Q36 22 54 21" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".45"/></g>`;
 }
+
+/** A checkers piece: 'r' / 'b' men, 'R' / 'B' kings, drawn in a 100x100 box as a turned wooden draught. */
+export function checkerPiece(p) {
+  const red = p === 'r' || p === 'R', king = p === 'R' || p === 'B';
+  const fill = red ? 'url(#gRed)' : 'url(#gStoneB)';
+  const rim = red ? '#5e0a16' : '#000';
+  const ring = red ? '#ffd6d2' : '#9b9aa3';
+  const crown = king
+    ? `<path d="M31 56 L35 38 L43 48 L50 33 L57 48 L65 38 L69 56 Z" fill="url(#gYel)" stroke="#7a5200" stroke-width="2" stroke-linejoin="round"/>
+       <rect x="31" y="55" width="38" height="6" rx="2" fill="url(#gYel)" stroke="#7a5200" stroke-width="1.6"/>
+       <circle cx="35" cy="37" r="2.6" fill="#fff3c4"/><circle cx="50" cy="32" r="2.8" fill="#fff3c4"/><circle cx="65" cy="37" r="2.6" fill="#fff3c4"/>`
+    : '';
+  return `<g class="ck-piece ${red ? 'ck-red' : 'ck-black'}${king ? ' ck-king' : ''}">
+    <ellipse cx="50" cy="58" rx="40" ry="34" fill="#000" opacity=".35"/>
+    <ellipse cx="50" cy="54" rx="40" ry="34" fill="${rim}"/>
+    <ellipse cx="50" cy="48" rx="40" ry="34" fill="${fill}" stroke="${rim}" stroke-width="2"/>
+    <ellipse cx="50" cy="48" rx="29" ry="24" fill="none" stroke="${ring}" stroke-width="2" opacity=".45"/>
+    <ellipse cx="50" cy="48" rx="20" ry="16" fill="none" stroke="${ring}" stroke-width="1.4" opacity=".3"/>
+    <path d="M22 38 Q34 22 56 20" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity="${red ? '.4' : '.22'}"/>
+    ${crown}</g>`;
+}
