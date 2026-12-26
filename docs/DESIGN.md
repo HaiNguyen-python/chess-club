@@ -56,7 +56,7 @@ family and friends anywhere, using one HaiEduTech account (the same as haiedutec
 - Game rules in `js/games/` (pure, tested with `node --test`), the computer player in a Web Worker (`js/ai/worker.js`).
 - Live rooms: Supabase Realtime private channels `game-room:<CODE>` on the HaiEduTech database (broadcast + presence).
   The policy (migration in the HaiEduTech repo) lets only signed-in accounts join these channels.
-- Sign-in: the HaiEduTech hub (haiedutech.com/sso), the same flow as Code Lab and Space Trip.
+- Sign-in: the HaiEduTech hub (haiedutech.com/sso), the same flow as Adaptive Programming Lab and Space Trip.
 - Offline: a service worker keeps the site; the computer and same-device modes work without the internet.
 
 ## Live room protocol (v1)

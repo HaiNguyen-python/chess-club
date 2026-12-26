@@ -816,7 +816,8 @@ dialog::backdrop { background: rgba(5, 8, 16, .7); backdrop-filter: blur(4px); }
 .aurora i:nth-child(2) { background: radial-gradient(circle, #3a5cb0, transparent 65%); top: 20vh; left: -25vmax; animation-duration: 32s; animation-delay: -8s; }
 .aurora i:nth-child(3) { background: radial-gradient(circle, #8a2743, transparent 65%); bottom: -30vmax; right: 10vw; opacity: .22; animation-duration: 38s; animation-delay: -14s; }
 @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6vw, 4vh) scale(1.1); } 100% { transform: translate(-4vw, 8vh) scale(.95); } }
-main.lobby { position: relative; z-index: 1; }
+/* The glow behind the demo board reaches past the screen edge on phones: clip it so the page cannot slide sideways. */
+main.lobby { position: relative; z-index: 1; overflow-x: hidden; overflow-x: clip; }
 
 /* Hero */
 .lobby .hero { grid-template-columns: 1.1fr .9fr; padding: 2.2rem 0 2.6rem; }

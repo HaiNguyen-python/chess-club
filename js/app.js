@@ -253,7 +253,7 @@ function lobby() {
     </div>
     <section class="games">${gameCards()}</section>
     <section class="steps">
-      <div class="step"><span>1</span><b>${t('Chọn trò chơi', 'Pick a game')}</b><small>${t('6 trò, từ cờ vua đến lô tô.', 'Six games, from chess to Bingo.')}</small></div>
+      <div class="step"><span>1</span><b>${t('Chọn trò chơi', 'Pick a game')}</b><small>${t('6 trò, từ cờ vua đến lô tô.', `${liveGames} games, from chess to Bingo.`)}</small></div>
       <div class="step"><span>2</span><b>${t('Chọn đối thủ', 'Pick an opponent')}</b><small>${t('Máy 4 cấp độ, bạn bên cạnh hoặc bạn ở xa.', 'The computer (4 levels), a friend beside you or far away.')}</small></div>
       <div class="step"><span>3</span><b>${t('Nhận sao, leo hạng', 'Earn stars, climb')}</b><small>${t('Mỗi ván thắng có sao ⭐ và điểm xếp hạng.', 'Every win brings stars ⭐ and rating points.')}</small></div>
     </section>
@@ -363,7 +363,7 @@ function drawOnline() {
 ACTIONS['new-room'] = async () => { const { newCode } = await import('./net/room.js'); go(`#/room/${newCode()}`); };
 
 function footer() {
-  return `<footer class="foot"><a href="https://haiedutech.com" rel="noopener">HaiEduTech</a> · <a href="https://coding.haiedutech.com" rel="noopener">Code Lab</a> · <a href="https://space.haiedutech.com" rel="noopener">Cosmo's Space Trip</a> · <a href="privacy.html">${t('Quyền riêng tư', 'Privacy')}</a>
+  return `<footer class="foot"><a href="https://haiedutech.com" rel="noopener">HaiEduTech</a> · <a href="https://coding.haiedutech.com" rel="noopener">Adaptive Programming Lab</a> · <a href="https://space.haiedutech.com" rel="noopener">Cosmo's Space Trip</a> · <a href="privacy.html">${t('Quyền riêng tư', 'Privacy')}</a>
 </footer>
   <nav class="tabbar" aria-label="${t('Điều hướng', 'Navigation')}">
     <a href="#/" class="${location.hash.length < 3 ? 'on' : ''}"><i aria-hidden="true">🏠</i>${t('Trang chủ', 'Home')}</a>
