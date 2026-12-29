@@ -15,6 +15,8 @@ export const DEFS = `
   <radialGradient id="gWood" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#f6e2b8"/><stop offset=".55" stop-color="#dcb67a"/><stop offset="1" stop-color="#a87741"/></radialGradient>
   <radialGradient id="gWoodFace" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fbedd0"/><stop offset="1" stop-color="#e6c690"/></radialGradient>
   <radialGradient id="gRed" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8f8a"/><stop offset=".5" stop-color="#d8283c"/><stop offset="1" stop-color="#7d0d1d"/></radialGradient>
+  <radialGradient id="gEmber" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0a3"/><stop offset=".3" stop-color="#ff8a2b"/><stop offset=".7" stop-color="#d93a0c"/><stop offset="1" stop-color="#6e1604"/></radialGradient>
+  <radialGradient id="gIce" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#a5e9ff"/><stop offset=".7" stop-color="#2d9fd4"/><stop offset="1" stop-color="#0b4a70"/></radialGradient>
   <radialGradient id="gYel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f2b929"/><stop offset="1" stop-color="#9c6a00"/></radialGradient>
   <radialGradient id="gBig" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#d9f5e2"/><stop offset=".45" stop-color="#5fae84"/><stop offset="1" stop-color="#1f5b3e"/></radialGradient>
   <radialGradient id="gStoneB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6b6b70"/><stop offset=".45" stop-color="#26262b"/><stop offset="1" stop-color="#050507"/></radialGradient>
@@ -103,7 +105,15 @@ const STYLE = [
 
 /** Which chess set to draw: 'standard' (tournament pieces, the default), 'classic' (3D wood) or 'heroes'. */
 let pieceStyle = 'standard';
-export const setPieceStyle = (st) => { pieceStyle = ['classic', 'heroes'].includes(st) ? st : 'standard'; };
+export const setPieceStyle = (st) => { pieceStyle = ['arena', 'classic', 'heroes'].includes(st) ? st : 'standard'; };
+export const getPieceStyle = () => pieceStyle;
+
+/** The painted "Ember and Ice" set: pictures kept once in the page (ui/sprite.js) and reused by reference. */
+export const arenaFile = (p) => `art/${p === p.toUpperCase() ? 'w' : 'b'}${p.toUpperCase()}.webp`;
+function arenaPiece(p) {
+  const white = p === p.toUpperCase();
+  return `<g class="pc arena ${white ? 'pc-w' : 'pc-b'}"><ellipse cx="50" cy="90" rx="27" ry="7" fill="#000" opacity=".38"/><use href="#ar-${white ? 'w' : 'b'}${p.toUpperCase()}"/></g>`;
+}
 
 /** The standard tournament set, scaled from its 45 x 45 box into the 100 x 100 piece box. */
 function standardPiece(p) {
@@ -113,6 +123,7 @@ function standardPiece(p) {
 
 /** A chess piece: p = 'P' / 'k' etc. (upper case white). */
 export function chessPiece(p, cute = false) {
+  if (pieceStyle === 'arena' && !cute) return arenaPiece(p);
   if (pieceStyle === 'standard' && !cute) return standardPiece(p);
   if (pieceStyle === 'heroes') return heroPiece(p);
   const type = p.toLowerCase(), side = p === type ? 1 : 0;
@@ -231,20 +242,22 @@ export function xiangqiPiece(p) {
     <path d="M22 32 A34 34 0 0 1 46 15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/></g>`;
 }
 
-/** Caro marks in ink: a crimson X and a navy O, like pen on squared paper. */
+/** Gomoku marks: a burning X and a ring of ice, matched to the stone board. */
 export function caroMark(player) {
   return player === 0
-    ? `<g class="caro-x"><path d="M27 25 L74 75 M73 26 L26 74" stroke="#000" stroke-width="12" stroke-linecap="round" opacity=".12" transform="translate(1.5 2.5)"/>
-      <path d="M27 25 L74 75 M73 26 L26 74" stroke="#9b1c2c" stroke-width="11" stroke-linecap="round"/>
-      <path d="M29 27 L72 73" stroke="#d65a68" stroke-width="2.5" stroke-linecap="round" opacity=".55"/></g>`
-    : `<g class="caro-o"><circle cx="51.5" cy="52.5" r="25" fill="none" stroke="#000" stroke-width="11" opacity=".12"/>
-      <circle cx="50" cy="50" r="25" fill="none" stroke="#1d3d6e" stroke-width="10.5"/>
-      <path d="M33 38 A20 20 0 0 1 52 29" fill="none" stroke="#7f9fd0" stroke-width="2.5" stroke-linecap="round" opacity=".6"/></g>`;
+    ? `<g class="caro-x" fill="none" stroke-linecap="round"><path d="M27 27 L73 73 M73 27 L27 73" stroke="#ff5a12" stroke-width="24" opacity=".22"/>
+      <path d="M27 27 L73 73 M73 27 L27 73" stroke="#d8430c" stroke-width="14"/>
+      <path d="M27 27 L73 73 M73 27 L27 73" stroke="#ff9a3c" stroke-width="8"/>
+      <path d="M31 31 L69 69 M69 31 L31 69" stroke="#fff0c2" stroke-width="2.6"/></g>`
+    : `<g class="caro-o" fill="none"><circle cx="50" cy="50" r="25" stroke="#38c6ff" stroke-width="22" opacity=".2"/>
+      <circle cx="50" cy="50" r="25" stroke="#1f86b8" stroke-width="13"/>
+      <circle cx="50" cy="50" r="25" stroke="#8fe3ff" stroke-width="7.5"/>
+      <path d="M31 42 A21 21 0 0 1 58 30" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`;
 }
 
 export function disc(player) {
-  const fill = player === 0 ? 'url(#gRed)' : 'url(#gYel)';
-  const ring = player === 0 ? '#5e0a16' : '#7a5200';
+  const fill = player === 0 ? 'url(#gEmber)' : 'url(#gIce)';
+  const ring = player === 0 ? '#6e1604' : '#0b4a70';
   return `<g class="c4-disc"><circle cx="50" cy="50" r="42" fill="${fill}" stroke="${ring}" stroke-width="2"/>
     <circle cx="50" cy="50" r="31" fill="none" stroke="${ring}" stroke-width="2" opacity=".35"/>
     <circle cx="50" cy="50" r="27" fill="none" stroke="#fff" stroke-width="1.2" opacity=".18"/>
@@ -254,9 +267,9 @@ export function disc(player) {
 /** A checkers piece: 'r' / 'b' men, 'R' / 'B' kings, drawn in a 100x100 box as a turned wooden draught. */
 export function checkerPiece(p) {
   const red = p === 'r' || p === 'R', king = p === 'R' || p === 'B';
-  const fill = red ? 'url(#gRed)' : 'url(#gStoneB)';
-  const rim = red ? '#5e0a16' : '#000';
-  const ring = red ? '#ffd6d2' : '#9b9aa3';
+  const fill = red ? 'url(#gEmber)' : 'url(#gStoneB)';
+  const rim = red ? '#6e1604' : '#05070a';
+  const ring = red ? '#ffe3b8' : '#9fc4d6';
   const crown = king
     ? `<path d="M31 56 L35 38 L43 48 L50 33 L57 48 L65 38 L69 56 Z" fill="url(#gYel)" stroke="#7a5200" stroke-width="2" stroke-linejoin="round"/>
        <rect x="31" y="55" width="38" height="6" rx="2" fill="url(#gYel)" stroke="#7a5200" stroke-width="1.6"/>

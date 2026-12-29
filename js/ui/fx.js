@@ -18,7 +18,7 @@ function ensure() {
   addEventListener('resize', size);
 }
 
-const COLORS = ['#ff5d8f', '#ffd23f', '#3ddc97', '#4cc9f0', '#9b5de5', '#ff8c42'];
+const COLORS = ['#ff7a1a', '#ffd27a', '#ffb347', '#8fe0ff', '#ffffff', '#e3a93c'];
 
 function loop() {
   if (!parts.length) { running = false; c2.clearRect(0, 0, canvas.width, canvas.height); return; }
@@ -50,17 +50,6 @@ export function confetti(n = 140) {
       rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 120 + Math.random() * 60,
       color: COLORS[i % COLORS.length], star: i % 5 === 0,
     });
-  }
-  if (!running) loop();
-}
-
-/** A small burst of stars at a screen point (a captured piece). */
-export function sparkle(x, y, n = 16) {
-  if (calm()) return;
-  ensure();
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    parts.push({ x, y, vx: Math.cos(a) * (2 + Math.random() * 3), vy: Math.sin(a) * (2 + Math.random() * 3) - 1, g: 0.08, rot: 0, vr: 0.2, life: 40 + Math.random() * 20, color: COLORS[i % COLORS.length], star: true });
   }
   if (!running) loop();
 }

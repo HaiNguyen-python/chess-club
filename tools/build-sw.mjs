@@ -5,12 +5,12 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const INCLUDE = ['index.html', 'privacy.html', 'manifest.webmanifest', 'css', 'js', 'icons'];
+const INCLUDE = ['index.html', 'privacy.html', 'manifest.webmanifest', 'css', 'js', 'icons', 'art', 'fonts'];
 const files = [];
 function walk(rel) {
   const full = join(ROOT, rel);
   if (statSync(full).isDirectory()) { for (const f of readdirSync(full).sort()) walk(join(rel, f)); return; }
-  if (rel.endsWith('og.png')) return;
+  if (/og\.(png|jpg)$/.test(rel)) return;
   files.push(rel.split('\\').join('/'));
 }
 INCLUDE.forEach(walk);

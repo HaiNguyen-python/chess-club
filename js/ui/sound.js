@@ -44,8 +44,21 @@ export const sound = {
   pick() { tone(660, 0.06, { type: 'triangle', vol: 0.08 }); },
   move() { tone(220, 0.08, { type: 'triangle', vol: 0.2, slide: -60 }); tone(440, 0.05, { type: 'sine', vol: 0.05, delay: 0.01 }); },
   capture() { tone(520, 0.12, { type: 'square', vol: 0.06, slide: 400 }); tone(180, 0.12, { type: 'triangle', vol: 0.2, slide: -80, delay: 0.02 }); },
-  smash() { noise(0.25, { vol: 0.35, freq: 2200 }); tone(90, 0.3, { type: 'sine', vol: 0.25, slide: -40 }); },
-  check() { tone(196, 0.35, { type: 'sawtooth', vol: 0.05, slide: -30 });  tone(880, 0.15, { vol: 0.12 }); tone(1175, 0.2, { vol: 0.1, delay: 0.12 }); },
+  // A heavy hit, then small fragments ticking away.
+  smash() {
+    noise(0.18, { vol: 0.5, freq: 900 }); noise(0.45, { vol: 0.28, freq: 3400, delay: 0.02 });
+    tone(110, 0.34, { type: 'sine', vol: 0.4, slide: -70 });
+    [0.12, 0.17, 0.24, 0.33].forEach((d, i) => tone(2100 + i * 370, 0.05, { type: 'triangle', vol: 0.035, delay: d }));
+  },
+  // A crack of thunder with a low warning note.
+  check() { noise(0.09, { vol: 0.45, freq: 5200 }); noise(0.6, { vol: 0.3, freq: 320, delay: 0.05 }); tone(147, 0.5, { type: 'sawtooth', vol: 0.06 }); tone(220, 0.45, { type: 'triangle', vol: 0.12, delay: 0.04 }); },
+  // Checkmate: thunder, a rising tremble, and the king breaking.
+  mate() {
+    this.check();
+    tone(70, 0.95, { type: 'sawtooth', vol: 0.08, slide: 150, delay: 0.25 }); noise(0.9, { vol: 0.14, freq: 700, delay: 0.3 });
+    noise(0.3, { vol: 0.6, freq: 700, delay: 1.12 }); noise(1.1, { vol: 0.32, freq: 3800, delay: 1.14 }); tone(82, 0.9, { type: 'sine', vol: 0.5, slide: -45, delay: 1.12 });
+    [1.2, 1.29, 1.4, 1.54, 1.7].forEach((d, i) => tone(1700 + i * 420, 0.07, { type: 'triangle', vol: 0.04, delay: d }));
+  },
   drop() { tone(300, 0.18, { type: 'triangle', vol: 0.18, slide: -150 }); },
   wrong() { tone(200, 0.15, { type: 'sawtooth', vol: 0.05, slide: -40 }); },
   win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, { type: 'triangle', vol: 0.14, delay: i * 0.11 })); tone(1319, 0.5, { vol: 0.1, delay: 0.46 }); },

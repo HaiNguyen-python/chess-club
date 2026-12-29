@@ -234,20 +234,21 @@ export function createBoard(container, gameId) {
 
   // ---------- Chess ----------
   function chessBoard(v, drawPiece = (p) => chessPiece(p, v.cute), pieceScale = 0.94) {
+    const stone = !!wrap.closest('.theme-arena'); // the stone board is one shared picture
     const out = [`<rect class="frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="18"/>`,
-      `<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="18" filter="url(#grain)"/>`];
+      ...(stone ? ['<rect class="stone-rim" x="8" y="8" width="824" height="824" rx="10"/><use href="#ar-stone"/>'] : [`<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="18" filter="url(#grain)"/>`])];
     const last = v.last || {};
     for (let i = 0; i < 64; i++) {
       const [x, y] = center(i);
       const light = (Math.floor(i / 8) + (i % 8)) % 2 === 0;
-      out.push(`<rect class="sq ${light ? 'sq-l' : 'sq-d'}" x="${x - 50}" y="${y - 50}" width="100" height="100"/>`);
+      if (!stone) out.push(`<rect class="sq ${light ? 'sq-l' : 'sq-d'}" x="${x - 50}" y="${y - 50}" width="100" height="100"/>`);
       if (i === last.from || i === last.to) out.push(`<rect class="sq-last" x="${x - 50}" y="${y - 50}" width="100" height="100"/>`);
       if (i === v.selected) out.push(`<rect class="sq-sel" x="${x - 50}" y="${y - 50}" width="100" height="100"/>`);
       if (v.hint && (i === v.hint.from || i === v.hint.to)) out.push(`<rect class="sq-hint" x="${x - 46}" y="${y - 46}" width="92" height="92" rx="14"/>`);
       if (i === v.check) out.push(`<circle class="sq-check" cx="${x}" cy="${y}" r="48"/>`);
     }
     // Wood grain over the squares and a thin inlay line around them.
-    out.push(`<rect class="sq-grain grain" x="${g.ox}" y="${g.oy}" width="800" height="800" filter="url(#grain)"/>`,
+    if (!stone) out.push(`<rect class="sq-grain grain" x="${g.ox}" y="${g.oy}" width="800" height="800" filter="url(#grain)"/>`,
       `<rect class="inlay" x="${g.ox - 4}" y="${g.oy - 4}" width="808" height="808" rx="2"/>`);
     out.push(coordsChess(v));
     out.push(pieceLayer(v, drawPiece, pieceScale));
@@ -271,7 +272,8 @@ export function createBoard(container, gameId) {
     const X = (c) => ox + c * cell, Y = (r) => oy + r * cell;
     const out = [`<rect class="frame xq-frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="22"/>`,
       `<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="22" filter="url(#grain)"/>`,
-      `<rect class="xq-paper" x="${ox - 34}" y="${oy - 34}" width="${8 * cell + 68}" height="${9 * cell + 68}" rx="14"/>`, '<g class="xq-lines">'];
+      `<rect class="xq-paper" x="${ox - 34}" y="${oy - 34}" width="${8 * cell + 68}" height="${9 * cell + 68}" rx="14"/>`,
+      `<svg class="xq-ink" x="${ox - 34}" y="${oy - 34}" width="${8 * cell + 68}" height="${9 * cell + 68}"><use href="#ar-paper"/></svg>`, '<g class="xq-lines">'];
     out.push(`<rect x="${X(0)}" y="${Y(0)}" width="${8 * cell}" height="${9 * cell}" fill="none" stroke-width="5"/>`);
     for (let r = 1; r < 9; r++) out.push(`<line x1="${X(0)}" y1="${Y(r)}" x2="${X(8)}" y2="${Y(r)}"/>`);
     for (let c = 1; c < 8; c++) {
@@ -308,7 +310,8 @@ export function createBoard(container, gameId) {
     const { ox, oy, cell, cols } = g, n = cols, size = n * cell;
     const out = [`<rect class="frame caro-frame" x="0" y="0" width="${g.w}" height="${g.h}" rx="16"/>`,
       `<rect class="frame-grain grain" x="0" y="0" width="${g.w}" height="${g.h}" rx="16" filter="url(#grain)"/>`,
-      `<rect class="caro-paper" x="${ox}" y="${oy}" width="${size}" height="${size}" rx="6"/>`, '<g class="caro-lines">'];
+      `<rect class="caro-paper" x="${ox}" y="${oy}" width="${size}" height="${size}" rx="6"/>`,
+      `<svg class="caro-slab" x="${ox}" y="${oy}" width="${size}" height="${size}" viewBox="0 0 900 900" preserveAspectRatio="none"><use href="#ar-slab"/></svg>`, '<g class="caro-lines">'];
     for (let k = 1; k < n; k++) {
       out.push(`<line x1="${ox}" y1="${oy + k * cell}" x2="${ox + size}" y2="${oy + k * cell}"/>`, `<line x1="${ox + k * cell}" y1="${oy}" x2="${ox + k * cell}" y2="${oy + size}"/>`);
     }
@@ -363,7 +366,7 @@ export function createBoard(container, gameId) {
       const [x, y] = center(i);
       const anim = v.anim && v.anim.to === i ? (() => { const [fx, fy] = center(v.anim.from); return ` data-anim="translate(${fx - half}px, ${fy - half}px) scale(${scale})"`; })() : '';
       const lift = i === v.selected ? ' lifted' : '';
-      out.push(`<g class="pc-wrap${lift}"${anim} style="transform:translate(${x - half}px, ${y - half}px) scale(${scale})">${draw(p)}</g>`);
+      out.push(`<g class="pc-wrap${lift}" data-i="${i}"${anim} style="transform:translate(${x - half}px, ${y - half}px) scale(${scale})">${draw(p)}</g>`);
     }
     return out.join('') + '</g>';
   }
@@ -393,5 +396,8 @@ export function createBoard(container, gameId) {
     return { x: q.x, y: q.y };
   }
 
-  return { el: wrap, render, point, onTap: (f) => taps.push(f), focus: () => wrap.focus() };
+  /** Width of one cell on the screen, in the board's own pixels. */
+  const unit = () => (g ? (g.cell / g.w) * (wrap.offsetWidth || 1) : 0);
+
+  return { el: wrap, render, point, unit, onTap: (f) => taps.push(f), focus: () => wrap.focus() };
 }
