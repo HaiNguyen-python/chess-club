@@ -220,9 +220,9 @@ export function createBoard(container, gameId) {
       const [cx, cy] = oqCenter(v.selected);
       const ay = oqSlot(v.selected).row === 1 ? cy + 92 : cy - 92;
       const code = (right) => 100 + v.selected * 2 + (dirOf(v.selected, right) === 1 ? 1 : 0);
-      out.push(`<g class="oq-arrows">
-        <g data-tap="${code(false)}" class="tap"><circle cx="${cx - 52}" cy="${ay}" r="30"/><path d="M${cx - 42} ${ay - 12} L${cx - 62} ${ay} L${cx - 42} ${ay + 12} Z"/></g>
-        <g data-tap="${code(true)}" class="tap"><circle cx="${cx + 52}" cy="${ay}" r="30"/><path d="M${cx + 42} ${ay - 12} L${cx + 62} ${ay} L${cx + 42} ${ay + 12} Z"/></g></g>`);
+      // The see-through box makes the arrow easy to hit with a finger on a small phone.
+      const arrow = (right) => { const d = right ? 1 : -1, ax = cx + 54 * d; return `<g data-tap="${code(right)}" class="tap"><rect x="${cx + (right ? 0 : -112)}" y="${ay - 50}" width="112" height="100" fill="transparent"/><circle cx="${ax}" cy="${ay}" r="42"/><path d="M${ax - 13 * d} ${ay - 17} L${ax + 17 * d} ${ay} L${ax - 13 * d} ${ay + 17} Z"/></g>`; };
+      out.push(`<g class="oq-arrows">${arrow(false)}${arrow(true)}</g>`);
     }
     if (v.hint && v.hint.c >= 0) {
       const [cx, cy] = oqCenter(v.hint.c);

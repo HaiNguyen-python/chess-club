@@ -77,3 +77,16 @@ test('Lô tô wins and words', () => {
   assert.equal(numberWords(90), 'chín mươi');
   assert.match(callLine(36).vi, /ba mươi sáu/);
 });
+
+test('loto up to 99: tickets and the draw use every number', () => {
+  const order = drawOrder('x', 99);
+  assert.equal(new Set(order).size, 99);
+  assert.equal(Math.max(...order), 99);
+  let seen = 0;
+  for (let k = 0; k < 300; k++) {
+    const tk = ticketFor(`t${k}`, 99);
+    for (const row of tk) { assert.equal(row.filter(Boolean).length, 5); if (row[8]) { assert.ok(row[8] >= 80 && row[8] <= 99); if (row[8] > 90) seen++; } }
+    assert.equal(new Set(tk.flat().filter(Boolean)).size, 15);
+  }
+  assert.ok(seen > 50);
+});

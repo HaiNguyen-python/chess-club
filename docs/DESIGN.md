@@ -102,3 +102,9 @@ family and friends anywhere, using one HaiEduTech account (the same as haiedutec
 Each player uses one WebSocket to Supabase Realtime (rooms, queue and the online counter share it). Realtime limits
 depend on the Supabase plan (concurrent connections and messages per second); a few hundred players at once fits a
 paid plan. Moves are tiny broadcasts inside each room; the database is touched only at the start and end of a game.
+
+## 3.1 (2026-12-30): live rooms that survive real life, phones on their side
+- Rooms: the order of members no longer depends on the clocks of the devices; a newer state always wins over the copy of a host whose phone slept; a move lost with the connection is sent again (js/net/room.js, tests/rooms.test.mjs).
+- Quick match: two players enter a room only when both agreed (pairUp in js/net/club.js).
+- Bingo: numbers up to 99 (default) or 90 (the classic paper set).
+- A phone in landscape shows the whole board beside the buttons; bigger arrows in Mandarin Squares; clearer Gomoku grid.

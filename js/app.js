@@ -122,7 +122,7 @@ setPieceStyle(pieceSet());
 const BOT_ART = { '♟': 'art/bot0.webp', '♞': 'art/bot1.webp', '♜': 'art/bot2.webp', '♛': 'art/bot3.webp' };
 function avatarHtml(a, cls = '') {
   if (BOT_ART[a]) return `<span class="ava bot-ava-c ${cls}" aria-hidden="true"><img src="${BOT_ART[a]}" width="360" height="360" alt=""></span>`;
-  return `<span class="ava ${cls}" aria-hidden="true">${esc(AVATARS.includes(a) ? a : '🦊')}</span>`;
+  return `<span class="ava ${cls}" aria-hidden="true">${esc(AVATARS.includes(a) || ['🐣', '🐶', '🤖'].includes(a) ? a : '🦊')}</span>`;
 }
 
 // ---------- Router ----------
@@ -515,7 +515,8 @@ function playScreen(opts = {}) {
   const gameId = opts.online ? opts.online.state.game : G.gameId;
   const c = info(gameId);
   const online = !!opts.online;
-  if (!document.querySelector('.play')) window.scrollTo(0, 0);
+  const fresh = !document.querySelector('.play');
+  if (fresh) window.scrollTo(0, 0);
   app.innerHTML = `${header(`<button class="icon-btn" data-act="howto" data-game="${gameId}" aria-label="${t('Cách chơi', 'How to play')}">📖</button>`)}
   <main class="play c-${c.color} theme-${theme()}" data-game="${gameId}" style="--pic:${pic(gameId)}">
     <div class="table">
@@ -532,6 +533,7 @@ function playScreen(opts = {}) {
   </main>`;
   board = createBoard($('#boardHost'), gameId);
   board.onTap(online ? opts.onTap : tapLocal);
+  if (fresh && matchMedia('(orientation: landscape) and (max-height: 560px)').matches) $('main.play').scrollIntoView();
   if (!online) { updateLocal(); leaveScreen = () => { if (G) G.token++; }; }
 }
 
@@ -630,7 +632,10 @@ function resultLine(gameId, r, players) {
 
 function tapLocal(i) {
   if (!canPlayLocal()) { if (G && !G.over && !G.thinking) sound.wrong(); return; }
-  const move = pickMove(G.gameId, G.s, G.selected, i, (sel) => { G.selected = sel; G.hint = null; updateLocal(); });
+  const move = pickMove(G.gameId, G.s, G.selected, i, (sel) => {
+    // After a hint the piece is already picked up: tapping it again must not put it down.
+    G.selected = sel === -1 && G.hint && i === G.selected ? i : sel; G.hint = null; updateLocal();
+  });
   if (move === undefined) return;
   if (Array.isArray(move)) return choosePromotion(move, G.game.turn(G.s), (m) => playLocal(m));
   playLocal(move);
@@ -878,6 +883,8 @@ ACTIONS.undo = () => {
   saveResume();
   sound.pop();
   updateLocal();
+  // Undoing everything as the second player: the computer opens the game again.
+  if (G.mode === 'ai' && game.turn(s) !== G.human) aiTurn();
 };
 ACTIONS.hint = async () => {
   if (!canPlayLocal()) return;
@@ -889,6 +896,9 @@ ACTIONS.hint = async () => {
   sound.pop();
   updateLocal();
   $('#status').innerHTML = `💡 ${t('Thử nước được tô sáng xem!', 'Try the glowing move!')}`;
+  // On a phone the button is below the board: bring the glowing squares back on the screen.
+  const b = $('#boardHost').getBoundingClientRect();
+  if (b.top < 56 || b.bottom > innerHeight) $('#boardHost').scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
 };
 ACTIONS.flip = () => { if (G) { G.flip = !G.flip; updateLocal(); } };
 
@@ -1211,6 +1221,7 @@ function onRoom(kind, detail) {
   const room = R.room;
   if (!room) return;
   if (kind === 'react') return showReaction(detail);
+  if (kind === 'kind') return go(`#/loto/${room.code}`); // this code belongs to a Bingo room
   if (kind === 'members') watchSeats();
   if (kind === 'members' || kind === 'state') autoQuick();
   if (kind === 'state') {
@@ -1333,8 +1344,8 @@ function drawRoomGame() {
   if (st.status === 'over' && st.result) msg = resultLine(gameId, st.result, players);
   else if (seat < 0) msg = `👀 ${t('Bạn đang xem. Lượt của', 'You are watching. Turn:')} ${esc(players[turn] ? players[turn].name : sideName(gameId, turn))}`;
   else if (canPlay) msg = checkSquare(gameId, s) >= 0 ? `⚠️ ${t('Bạn đang bị chiếu! Hãy cứu vua.', 'You are in check! Save your king.')}` : `👉 ${t('Đến lượt bạn!', 'Your turn!')}`;
-  else msg = `⏳ ${t('Chờ', 'Waiting for')} ${esc(players[turn] ? players[turn].name : '')}…`;
-  if (Object.keys(R.goneTimers).length) msg += `<br><small>📶 ${t('Một người chơi bị mất kết nối, đang chờ…', 'A player lost connection, waiting…')}</small>`;
+  else msg = `⏳ ${t('Chờ', 'Waiting for')} ${esc(players[turn] ? players[turn].name : sideName(gameId, turn))}…`;
+  if (st.status === 'playing' && Object.keys(R.goneTimers).length) msg += `<br><small>📶 ${t('Một người chơi bị mất kết nối, đang chờ…', 'A player lost connection, waiting…')}</small>`;
   $('#status').innerHTML = msg;
   $('#controls').innerHTML = st.status === 'playing'
     ? (seat >= 0 ? `<button class="btn" data-act="room-resign">🏳️ ${t('Xin thua', 'Resign')}</button>` : '')

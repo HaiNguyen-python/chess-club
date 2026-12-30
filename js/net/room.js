@@ -2,8 +2,12 @@
 // "game-room:<CODE>". Only signed-in HaiEduTech accounts may join (policies on realtime.messages).
 // Nothing is stored: the game lives in the channel while people are in it.
 //
-// Presence (who is here): { avatar, adj, at } per tab. The oldest member is the HOST and keeps the
-// official room state; when the host leaves, the next oldest takes over with the same copy.
+// Presence (who is here): { avatar, adj, at } per tab. The member with the lowest `at` is the HOST and keeps
+// the official room state; when the host leaves, the next one takes over with the same copy.
+// `at` starts as the clock of the device, but clocks can be wrong, so a newcomer that finds people in the
+// room moves its own `at` behind theirs (see joinOrder). Someone whose connection dropped comes back last.
+// Every state carries a round and a version: a newer one always wins, also over the copy of a host that
+// was away for a while (a phone that slept).
 // Broadcast events:
 //   state   host -> all   { v, game, options, round, moves, seats, status, result, rematch }
 //   hello   new -> host   ask for the state
@@ -36,7 +40,19 @@ export function tabKey() {
   } catch { return Math.random().toString(36).slice(2); }
 }
 
+/** The `at` a newcomer should use: behind everybody who is already in the room. */
+export const joinOrder = (at, others) => Math.max(at, ...others.map((m) => (m.at || 0) + 1));
+/** True when state `a` is newer than state `b`. */
+export const newer = (a, b) => a.round > b.round || (a.round === b.round && a.v > b.v);
+
 let client = null;
+/** After a phone wakes up its connection may be dead without knowing it: open it again at once. */
+export function wake() {
+  try {
+    if (!client) return;
+    if (!client.isConnected()) client.connect(); else client.sendHeartbeat();
+  } catch { /* the client also retries by itself */ }
+}
 export async function realtime() {
   if (!client) {
     const { RealtimeClient } = await import('../vendor/realtime-client.mjs');
@@ -62,19 +78,20 @@ export function replay(gameId, options, moves) {
  */
 export async function joinRoom(code, me, onChange) {
   const key = tabKey();
-  const at = Date.now();
+  let at = Date.now();
   const rt = await realtime();
   const channel = rt.channel(`game-room:${code}`, { config: { private: true, presence: { key }, broadcast: { self: false } } });
 
   let members = [];      // [{ key, avatar, adj, at }]
   let hostKey = '';
   let left = false;
+  let settled = false;   // true once this member has its place in the order; until then it is never the host
   // The room state. Every member keeps a copy; the host's copy is the official one.
   let st = { v: 0, game: 'chess', options: {}, round: 0, moves: [], seats: [null, null], status: 'lobby', result: null, rematch: [] };
   let pos = replay(st.game, st.options, st.moves);
   const emit = (kind, detail) => { try { onChange(kind, detail); } catch (e) { console.error(e); } };
   const send = (event, payload) => channel.send({ type: 'broadcast', event, payload }).catch(() => {});
-  const isHost = () => hostKey === key;
+  const isHost = () => settled && hostKey === key;
 
   function setState(next, from) {
     const gameChanged = next.game !== st.game || JSON.stringify(next.options) !== JSON.stringify(st.options) || next.round !== st.round;
@@ -105,9 +122,20 @@ export async function joinRoom(code, me, onChange) {
     const sorted = members.slice().sort((a, b) => a.at - b.at || (a.key < b.key ? -1 : 1));
     const was = hostKey;
     hostKey = sorted.length ? sorted[0].key : key;
-    if (hostKey === key && was !== key && was !== '') {
-      // Just became host: tidy seats of people who are gone, then tell everyone.
-      publish();
+    if (!settled) return;
+    if (hostKey === key && was !== key && was !== '') publish(); // just became host: tell everyone
+    else if (was === key && hostKey !== key) send('state', st);  // handed over: the new host gets the latest copy
+  }
+  const track = () => channel.track({ avatar: me.avatar, adj: me.adj, c: me.country || null, r: me.ratings || {}, at });
+  // The first list after joining shows who was here before: take the place behind them.
+  function settle() {
+    if (settled || !members.some((m) => m.key === key)) return;
+    const next = joinOrder(at, members.filter((m) => m.key !== key));
+    settled = true;
+    if (next !== at) {
+      at = next;
+      members.find((m) => m.key === key).at = at;
+      track().catch(() => {});
     }
   }
 
@@ -118,15 +146,29 @@ export async function joinRoom(code, me, onChange) {
         const m = ps[k][0] || {};
         return { key: k, avatar: m.avatar, adj: m.adj | 0, at: m.at || 0, country: typeof m.c === 'string' ? m.c : null, ratings: m.r && typeof m.r === 'object' ? m.r : {} };
       });
+      settle();
       computeHost();
       emit('members');
     })
     .on('presence', { event: 'join' }, ({ key: k }) => { if (isHost() && k !== key) setTimeout(() => send('state', st), 300); })
     .on('broadcast', { event: 'state' }, ({ payload }) => {
-      if (!payload || isHost()) return;
-      if (payload.v < st.v && payload.round === st.round) return;
+      if (!payload || !GAMES[payload.game]) return;
+      if (newer(st, payload)) { if (!isHost()) send('state', st); return; } // the sender missed something
+      if (isHost() && !newer(payload, st)) return;
+      // My last move may still be on its way (or was lost with the connection): send it again, do not take it back.
+      const n = payload.moves.length;
+      const mine = payload.round === st.round && payload.status === 'playing' && st.moves.length === n + 1
+        && st.seats[GAMES[st.game].turn(replay(st.game, st.options, st.moves.slice(0, n)))] === key && JSON.stringify(st.moves.slice(0, n)) === JSON.stringify(payload.moves) ? st.moves[n] : undefined;
+      if (mine !== undefined) {
+        st.v = payload.v; st.seats = payload.seats.slice();
+        send('move', { round: st.round, ply: n, move: mine, by: key });
+        emit('state', { from: 'host' });
+        return;
+      }
       setState(payload, 'host');
     })
+    // Somebody opened a Bingo room with a game link (or typed a Bingo code on the front page).
+    .on('broadcast', { event: 'loto' }, () => emit('kind', 'loto'))
     .on('broadcast', { event: 'hello' }, () => { if (isHost()) send('state', st); })
     .on('broadcast', { event: 'sit' }, ({ payload }) => {
       if (!isHost() || !payload) return;
@@ -178,7 +220,9 @@ export async function joinRoom(code, me, onChange) {
     channel.subscribe((status) => {
       if (status === 'SUBSCRIBED') {
         clearTimeout(t);
-        channel.track({ avatar: me.avatar, adj: me.adj, c: me.country || null, r: me.ratings || {}, at }).then(() => { send('hello', {}); resolve(); }, reject);
+        // Also runs after a lost connection: the member comes back last and asks for what it missed.
+        settled = false; at = Date.now();
+        track().then(() => { send('hello', {}); resolve(); }, reject);
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
         clearTimeout(t);
         if (!left) reject(new Error(status));
@@ -188,6 +232,10 @@ export async function joinRoom(code, me, onChange) {
 
   // Hand the channel a fresh token before the old one runs out.
   const refresher = setInterval(async () => { try { const tk = await account.accessToken(); if (tk) client.setAuth(tk); } catch { /* next time */ } }, 4 * 60 * 1000);
+
+  // Back from another app or a locked screen: check the connection and ask for the latest state.
+  const onShow = () => { if (document.visibilityState === 'visible') { wake(); if (!isHost()) send('hello', {}); } };
+  document.addEventListener('visibilitychange', onShow);
 
   const api = {
     code,
@@ -236,6 +284,7 @@ export async function joinRoom(code, me, onChange) {
     async leave() {
       left = true;
       clearInterval(refresher);
+      document.removeEventListener('visibilitychange', onShow);
       try { await channel.untrack(); } catch { /* ignore */ }
       try { await client.removeChannel(channel); } catch { /* ignore */ }
     },

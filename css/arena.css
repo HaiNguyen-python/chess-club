@@ -201,8 +201,8 @@ main.play, .room-page { position: relative; }
 .frame-grain { opacity: .3; }
 .pt-last { stroke: #ff7a1a; } .pt-sel { stroke: #ffb347; }
 /* Gomoku: fire and ice on slate */
-.caro-paper { fill: #2a3038; } .caro-slab { opacity: .6; }
-.caro-lines line { stroke: #8b98a6; stroke-width: 1.3; opacity: .5; }
+.caro-paper { fill: #323a44; } .caro-slab { opacity: .4; }
+.caro-lines line { stroke: #b4c2d1; stroke-width: 1.8; opacity: .7; }
 .caro-last { fill: rgba(255, 210, 122, .2); }
 .win-line { stroke: #fff; stroke-width: 9; } .win-line-glow { stroke: var(--gold-l); stroke-width: 5; }
 /* Connect Four: an iron grid */
@@ -255,3 +255,28 @@ html.calm .arena-pic, html.calm .result-pic img, html.calm .theme-arena .tgt-cap
 @media (prefers-reduced-motion: reduce) { .arena-pic, .result-pic img, .theme-arena .tgt-cap { animation: none; } }
 .taken.chess img { width: 25px; height: 25px; margin-right: -9px; } .taken.chess { padding-right: 9px; }
 .taken.chess:not(:has(img)) { background: #d9d2c6; border-radius: 4px; padding: .1rem .4rem; }
+
+/* ---------- Small fixes for phones and tablets (3.1) ---------- */
+.pc-text b { line-height: 1.22; }
+.back { display: inline-flex; align-items: center; min-height: 40px; }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .arena-hero::before { background: linear-gradient(90deg, rgba(12, 10, 11, .94) 0, rgba(12, 10, 11, .78) 48%, rgba(12, 10, 11, .1) 82%), linear-gradient(0deg, var(--bg0) 0, transparent 26%); }
+}
+/* A phone lying on its side: the whole board on the left, players and buttons on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .topbar { position: static; padding-block: .2rem; }
+  main.play { --bh: calc(100vh - 14px); --bh: calc(100dvh - 14px); grid-template-columns: auto minmax(200px, 1fr); grid-template-rows: auto auto 1fr; column-gap: 1rem; row-gap: .4rem; padding-block: 7px; align-items: start; }
+  .play .table { display: contents; }
+  .play .board-host { grid-column: 1; grid-row: 1 / 4; width: auto; }
+  .play .board { width: var(--bh); min-width: 0; }
+  .play .board-xiangqi { width: calc(var(--bh) * .9); }
+  .play .board-oanquan { width: min(62vw, calc(var(--bh) * 2.13)); }
+  .play .pcard, .play .board-xiangqi ~ .pcard, .play[data-game="oanquan"] .pcard { grid-column: 2; width: 100%; }
+  .play .side { grid-column: 2; grid-row: 3; position: static; gap: .4rem; }
+  .play .status { padding-block: .45rem; }
+  .pc-inner .ava.big { width: 40px; height: 40px; font-size: 1.4rem; }
+  .pc-text b { font-size: 1.2rem; }
+  .play .controls .btn { padding-block: .4rem; min-height: 40px; }
+  .board.lean-in { transform: none; }
+  .tabbar { display: none; }
+}

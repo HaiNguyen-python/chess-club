@@ -15,6 +15,7 @@ export function createLoto(ctx) {
     get speed() { return Number(store.get('gc.lotoSpeed', '5')); },
     get auto() { return store.get('gc.lotoAuto', '0') === '1'; },
     get voice() { return store.get('gc.lotoVoice', '1') === '1'; },
+    get max() { return Number(store.get('gc.lotoMax', '99')) === 90 ? 90 : 99; },
     get tickets() { return Number(store.get('gc.lotoTickets', '1')); },
   };
 
@@ -58,6 +59,7 @@ export function createLoto(ctx) {
           <h3>🤖 ${t('Chơi với máy', 'Play the computer')}</h3>
           <p>${t('Thi với Gà Con, Cún Vui và Rô-bốt Bi. Ai kinh trước?', 'Race Little Chick, Happy Puppy and Robo Bee. Who wins first?')}</p>
           <h4>${t('Số vé', 'Tickets')}</h4><div class="pills">${pill('lotoTickets', '1', t('1 vé', '1 ticket'), opts.tickets === 1)}${pill('lotoTickets', '2', t('2 vé', '2 tickets'), opts.tickets === 2)}</div>
+          <h4>${t('Bộ số', 'Numbers')}</h4><div class="pills">${pill('lotoMax', '99', '1 – 99', opts.max === 99)}${pill('lotoMax', '90', t('1 – 90 (bộ giấy cổ điển)', '1 – 90 (classic paper set)'), opts.max === 90)}</div>
           <h4>${t('Tốc độ gọi số', 'Calling speed')}</h4><div class="pills">${SPEED_LABELS.map(([s, vi, en]) => pill('lotoSpeed', s, t(vi, en), opts.speed === s)).join('')}</div>
           <h4>${t('Trợ giúp', 'Help')}</h4><div class="pills">${pill('lotoAuto', opts.auto ? '0' : '1', `${opts.auto ? '✅' : '⬜'} ${t('Tự đánh dấu số', 'Auto-mark numbers')}`, opts.auto)}${pill('lotoVoice', opts.voice ? '0' : '1', `${opts.voice ? '✅' : '⬜'} ${t('Đọc số thành tiếng', 'Read numbers aloud')}`, opts.voice)}</div>
           <button class="btn big primary" data-act="loto-solo">▶ ${t('Bắt đầu!', 'Start!')}</button>
@@ -94,9 +96,9 @@ export function createLoto(ctx) {
     const seed = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
     const me = ctx.profile();
     L = {
-      mode: 'solo', seed, order: drawOrder(seed), idx: 0, status: 'playing', marks: new Set(), winners: [], speed: opts.speed,
-      tickets: Array.from({ length: opts.tickets }, (_, k) => ticketFor(`${seed}|me${k}`)),
-      bots: BOT_NAMES.map((b, k) => ({ ...b, ticket: ticketFor(`${seed}|bot${k}`), claimAt: -1 })),
+      mode: 'solo', seed, max: opts.max, order: drawOrder(seed, opts.max), idx: 0, status: 'playing', marks: new Set(), winners: [], speed: opts.speed,
+      tickets: Array.from({ length: opts.tickets }, (_, k) => ticketFor(`${seed}|me${k}`, opts.max)),
+      bots: BOT_NAMES.map((b, k) => ({ ...b, ticket: ticketFor(`${seed}|bot${k}`, opts.max), claimAt: -1 })),
       me: { avatar: me.avatar, name: nickname(me), country: me.country },
     };
     drawGame();
@@ -110,7 +112,7 @@ export function createLoto(ctx) {
     if (!L || L.mode !== 'solo' || L.status !== 'playing') return;
     soloTimer = setTimeout(() => {
       if (!L || L.status !== 'playing') return;
-      if (L.idx >= 90) { L.status = 'over'; drawGame(); return; }
+      if (L.idx >= L.max) { L.status = 'over'; drawGame(); return; }
       L.idx++;
       onCall();
       // Computer friends notice a full row and shout a moment later.
@@ -134,15 +136,16 @@ export function createLoto(ctx) {
   function onCall() {
     const n = currentNumber();
     if (!n) return;
-    const line = callLine(n);
+    const line = callLine(n, Math.random, maxNow());
     sound.pop();
     say(n, line);
     if (opts.auto) for (const tk of myTickets()) for (const row of tk) if (row.includes(n)) L.marks.add(n);
-    L.line = line;
+    L.line = line; L.lineFor = n;
     drawGame();
     const ball = app.querySelector('.loto-ball');
     if (ball) { ball.classList.remove('roll'); void ball.offsetWidth; ball.classList.add('roll'); }
   }
+  const maxNow = () => (L.mode === 'solo' ? L.max : L.room.state.max);
   const calledList = () => (L.mode === 'solo' ? L.order.slice(0, L.idx) : L.room.calls());
   const currentNumber = () => { const c = calledList(); return c[c.length - 1]; };
 
@@ -160,7 +163,7 @@ export function createLoto(ctx) {
     const status = L.mode === 'solo' ? L.status : L.room.state.status;
     const isCaller = L.mode === 'solo' || L.room.isHost;
     const tickets = myTickets();
-    const line = cur ? (L.line && L.lineFor === cur ? L.line : (L.line = callLine(cur), L.lineFor = cur, L.line)) : null;
+    const line = cur ? (L.line && L.lineFor === cur ? L.line : (L.line = callLine(cur, Math.random, maxNow()), L.lineFor = cur, L.line)) : null;
     const ticketHtml = tickets.map((tk, k) => {
       const miss = missing(tk, [...L.marks].filter((n) => set.has(n)));
       return `<div class="ticket tk${k}">${tk.map((row, r) => `<div class="tk-row${miss[r] === 0 ? ' full' : miss[r] === 1 ? ' wait' : ''}">
@@ -185,7 +188,9 @@ export function createLoto(ctx) {
         ${status === 'playing' ? `<button class="btn" data-act="loto-pause">⏸ ${t('Tạm dừng', 'Pause')}</button>` : ''}
         ${status === 'paused' ? `<button class="btn primary" data-act="loto-resume">▶ ${t('Gọi tiếp', 'Resume')}</button>` : ''}
         <span class="pills">${SPEED_LABELS.map(([s, vi, en]) => `<button class="pill${(L.mode === 'solo' ? L.speed : L.room.state.speed) === s ? ' on' : ''}" data-act="loto-speed" data-s="${s}">${t(vi, en)}</button>`).join('')}</span>
+        ${L.mode === 'online' && (status === 'lobby' || status === 'over') ? `<span class="pills">${[99, 90].map((m) => `<button class="pill${maxNow() === m ? ' on' : ''}" data-act="loto-max" data-m="${m}">1 – ${m}</button>`).join('')}</span>` : ''}
       </div>` : `<p class="small">🎤 ${t('Người gọi số điều khiển ván chơi.', 'The caller runs the game.')}</p>`;
+    const boardOpen = !!app.querySelector('.board90[open]'); // keep it open: the screen is drawn again at every number
     app.innerHTML = `${header(`<button class="icon-btn" data-act="howto" data-game="loto" aria-label="${t('Cách chơi', 'How to play')}">📖</button>`)}
     <main class="loto-game">
       ${roomBar}
@@ -194,7 +199,7 @@ export function createLoto(ctx) {
         <div class="caller-text">
           <p class="call-line">${line ? esc(t(line.vi, line.en)) : status === 'lobby' ? t('Chờ người gọi số bắt đầu…', 'Waiting for the caller to start…') : t('Sẵn sàng chưa nào?', 'Ready?')}</p>
           <div class="recent">${called.slice(-7, -1).reverse().map((n) => `<span class="mini-ball">${n}</span>`).join('')}</div>
-          <p class="small">${called.length}/90 ${t('số đã gọi', 'numbers called')}</p>
+          <p class="small">${called.length}/${maxNow()} ${t('số đã gọi', 'numbers called')}</p>
           ${ctrl}
         </div>
       </section>
@@ -210,8 +215,8 @@ export function createLoto(ctx) {
           ${players.length > 60 ? `<span class="lp">+${players.length - 60}</span>` : ''}</div>
         ${L.mode === 'online' ? `<div class="reactions">${['👍', '😮', '😂', '🎉', '🤔', '❤️', '👏', '😅'].map((e) => `<button class="react" data-act="loto-react" data-emoji="${e}">${e}</button>`).join('')}</div>` : ''}
       </section>
-      <details class="board90"><summary>🔢 ${t('Bảng số đã gọi', 'Numbers called')}</summary>
-        <div class="b90">${Array.from({ length: 90 }, (_, i) => `<span class="${set.has(i + 1) ? 'on' : ''}${cur === i + 1 ? ' cur' : ''}">${i + 1}</span>`).join('')}</div></details>
+      <details class="board90"${boardOpen ? ' open' : ''}><summary>🔢 ${t('Bảng số đã gọi', 'Numbers called')}</summary>
+        <div class="b90">${Array.from({ length: maxNow() }, (_, i) => `<span class="${set.has(i + 1) ? 'on' : ''}${cur === i + 1 ? ' cur' : ''}">${i + 1}</span>`).join('')}</div></details>
       <p class="center"><a href="#/loto">← ${t('Về trang Lô tô', 'Back to Bingo')}</a></p>
     </main>`;
   }
@@ -256,6 +261,7 @@ export function createLoto(ctx) {
     if (L.mode === 'solo') { L.speed = sp; store.set('gc.lotoSpeed', String(sp)); drawGame(); if (L.status === 'playing') tickSolo(); }
     else L.room.setSpeed(sp);
   };
+  ACTIONS['loto-max'] = (el) => { if (L && L.mode === 'online') { sound.pick(); L.marks = new Set(); L.room.setMax(Number(el.dataset.m)); } };
   ACTIONS['loto-react'] = (el) => {
     if (!L || L.mode !== 'online') return;
     const now = Date.now();
@@ -270,7 +276,7 @@ export function createLoto(ctx) {
     el.className = 'result';
     el.innerHTML = `<div class="result-card loto-win" role="dialog" aria-modal="true"><div class="result-big">${won ? '🎊' : '🎈'}</div>
       <h2>${won ? `${t('KINH!', 'BINGO!')} 🎉` : t('Ván này có người kinh rồi!', 'Someone got BINGO!')}</h2><p>${esc(extra || (won ? t('Bạn đã dò đủ một hàng. Giỏi quá!', 'You filled a whole row. Great job!') : ''))}</p>
-      <div class="result-btns"><button class="btn big primary" data-act="loto-start">🎱 ${t('Chơi ván mới', 'New round')}</button><button class="btn" data-act="close-result">👀 ${t('Xem vé', 'See my ticket')}</button></div></div>`;
+      <div class="result-btns">${L.mode === 'solo' || L.room.isHost ? `<button class="btn big primary" data-act="loto-start">🎱 ${t('Chơi ván mới', 'New round')}</button>` : `<p class="small">🎤 ${t('Người gọi số sẽ mở ván mới.', 'The caller starts the next round.')}</p>`}<button class="btn" data-act="close-result">👀 ${t('Xem vé', 'See my ticket')}</button></div></div>`;
     document.body.append(el);
     requestAnimationFrame(() => el.classList.add('show'));
   }
@@ -287,7 +293,7 @@ export function createLoto(ctx) {
         <button class="btn big primary" data-act="signin">🔑 ${t('Đăng nhập', 'Sign in')}</button><p><a href="#/loto/solo">${t('Hoặc chơi với máy', 'Or play the computer')}</a></p></section></main>`;
       return;
     }
-    app.innerHTML = `${header()}<main class="room-page"><section class="card center"><div class="spinner" aria-hidden="true"></div><p>${t('Đang vào phòng lô tô', 'Joining the lô tô room')} <b class="code">${code}</b>…</p></section></main>`;
+    app.innerHTML = `${header()}<main class="room-page"><section class="card center"><div class="spinner" aria-hidden="true"></div><p>${t('Đang vào phòng lô tô', 'Joining the Bingo room')} <b class="code">${code}</b>…</p></section></main>`;
     const token = {};
     const me = ctx.profile();
     L = { mode: 'online', marks: new Set(), token, round: 0 };
@@ -310,6 +316,7 @@ export function createLoto(ctx) {
   function onRoom(kind, detail) {
     if (!L || !L.room) return;
     if (kind === 'react') return ctx.showFloat(detail.emoji);
+    if (kind === 'kind') return go(`#/room/${L.room.code}`); // this code belongs to a board game room
     const st = L.room.state;
     if (st.round !== L.round) { L.round = st.round; L.marks = new Set(); L.lastIdx = 0; L.shownOver = false; closeWin(); }
     if (kind === 'state' && st.idx !== L.lastIdx && st.status !== 'lobby') {
@@ -322,7 +329,7 @@ export function createLoto(ctx) {
       const meWon = st.winners.includes(L.room.key);
       setTimeout(() => {
         if (meWon) { sound.win(); confetti(160); } else sound.pop();
-        showWin(meWon, winners.length ? winners.map((m) => `${m.avatar} ${nickname({ avatar: m.avatar, adj: m.adj })}`).join(', ') + ` ${t('KINH!', 'BINGO!')}` : t('Đã gọi hết 90 số.', 'All 90 numbers were called.'));
+        showWin(meWon, winners.length ? winners.map((m) => `${m.avatar} ${nickname({ avatar: m.avatar, adj: m.adj })}`).join(', ') + ` ${t('KINH!', 'BINGO!')}` : t('Đã gọi hết các số.', 'All the numbers were called.'));
       }, 300);
     }
   }
