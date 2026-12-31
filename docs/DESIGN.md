@@ -133,3 +133,10 @@ paid plan. Moves are tiny broadcasts inside each room; the database is touched o
   stay readable on the dark page; four emoji that were left as pictures became line icons.
 - Tests: tests/folk.test.mjs (sheet), tests/loto-room.test.mjs (a room from start to Bingo on a pretend network),
   tests/music.test.mjs (the tune on a pretend audio clock).
+
+## 3.2.1 (2026-12-31): after the first look at the live site
+- The New Year wishes on the sheet use Cambria, then Times New Roman: Georgia on Windows has no "ấ" and "ầ", so the
+  accent stood beside the letter in four of the eight wishes.
+- "1 player" instead of "1 players" in the room bar.
+- Checked live with a real room and two tabs: caller and listener views, a refused Bingo with the 15 second wait, a won
+  round, and the switch to "Everyone sees them".

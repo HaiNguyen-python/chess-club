@@ -241,7 +241,7 @@ export function createLoto(ctx) {
     const roomBar = online ? `<section class="loto-roombar">
         <span>🎪 ${t('Phòng', 'Room')} <b class="code">${L.room.code}</b></span>
         <button class="btn small" data-act="copy-link" data-link="${esc(`${location.origin}${location.pathname}#/loto/${L.room.code}`)}">🔗 ${t('Sao chép link', 'Copy link')}</button>
-        <span class="small">👥 ${L.room.members.length} ${t('người chơi', 'players')}</span>
+        <span class="small">👥 ${L.room.members.length} ${t('người chơi', L.room.members.length === 1 ? 'player' : 'players')}</span>
         ${L.room.isHost ? `<span class="host-tag">🎤 ${t('Bạn là nhà cái', 'You are the caller')}</span>` : ''}</section>` : '';
     const speedNow = online ? st.speed : L.speed;
     const between = status === 'lobby' || status === 'over';

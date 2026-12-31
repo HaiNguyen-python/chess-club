@@ -1,6 +1,6 @@
 {
   "name": "haiedutech-game-club",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "private": true,
   "description": "HaiEduTech Game Club (chess.haiedutech.com): chess, xiangqi, caro and more for families.",
   "type": "module",
