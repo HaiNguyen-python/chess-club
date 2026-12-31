@@ -57,12 +57,14 @@ export const HOWTO = {
     ],
   },
   loto: {
-    goal: ['Dò số trên vé. Hàng nào đủ 5 số được gọi thì bấm "KINH!" để thắng.', 'Mark the called numbers. Fill a whole row of 5 and press "BINGO!" to win.'],
+    goal: ['Dò số trên tờ lô tô. Hàng nào đủ 5 số được gọi thì bấm "KINH!" để thắng.', 'Mark the called numbers on your paper sheet. Fill a whole row of 5 and press "BINGO!" to win.'],
     steps: [
-      ['Người gọi số rút từng số từ 1 đến 99 (hoặc 90) và hô to.', 'The caller draws numbers from 1 to 99 (or 90) and calls them out.'],
-      ['Chạm vào số trên vé của bạn khi nghe gọi để đánh dấu (hoặc bật tự đánh dấu).', 'Tap a number on your ticket when it is called (or turn on auto-mark).'],
+      ['Mỗi người cầm một tờ lô tô như ở hội chợ Tết: 3 vé xếp chồng, 9 cột, mỗi hàng 5 số, ô trống tô màu giấy.', 'Everyone holds a sheet like the ones at a Vietnamese New Year fair: three tickets one above the other, nine columns, five numbers in every row, and the empty squares in the colour of the paper.'],
+      ['Nhà cái bốc từng số từ 1 đến 99 (hoặc 90) và đọc to cho mọi người.', 'The caller draws numbers from 1 to 99 (or 90) and reads each one aloud.'],
+      ['Trong phòng chơi với bạn bè, chỉ màn hình của nhà cái hiện số. Người chơi lắng nghe rồi chạm vào số đó trên tờ của mình.', 'In a room with friends only the caller\'s screen shows the number. Players listen, then tap that number on their own sheet.'],
       ['Hàng còn thiếu 1 số là đang "chờ". Hồi hộp lắm!', 'A row missing just one number is "waiting". So exciting!'],
-      ['Đủ 5 số một hàng: bấm KINH! thật nhanh trước các bạn khác.', 'Five in a row: press BINGO! before everyone else.'],
+      ['Đủ 5 số một hàng: bấm KINH! thật nhanh. Nhà cái dò lại tờ của bạn; kinh hụt thì chờ 15 giây mới được kinh tiếp.', 'Five in a row: press BINGO! fast. The caller\'s screen checks your sheet; after a wrong Bingo you wait 15 seconds before the next try.'],
+      ['Chơi với máy thì số hiện ngay trên màn hình, và có thể bật tự đánh dấu, đọc số, nhạc hội chợ.', 'Against the computer the number shows on your screen, and you can turn on auto-mark, the reading voice and the fair music.'],
     ],
   },
 };

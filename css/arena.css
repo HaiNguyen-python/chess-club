@@ -280,3 +280,74 @@ html.calm .arena-pic, html.calm .result-pic img, html.calm .theme-arena .tgt-cap
   .board.lean-in { transform: none; }
   .tabbar { display: none; }
 }
+
+/* ---------- Lô tô 3.2: the paper sheet ----------
+   A sheet as sold in Vietnam for Tết: three tickets one above the other, nine columns, tall heavy figures on
+   white squares, the empty squares in the colour of the paper, a wish between the tickets. */
+.sheets { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 1.2rem; width: 100%; }
+.loto-sheet {
+  --paper: #f8d51c; --paper-d: #8f6c00; --ink: #141414; --card: #fffdf6;
+  container-type: inline-size; position: relative; width: min(100%, 560px); padding: 9px; color: var(--ink);
+  background: radial-gradient(circle, var(--paper-d) 1.5px, transparent 2px) 0 0 / 9px 9px, var(--card);
+  border: 2px solid var(--paper-d); border-radius: 3px; box-shadow: 0 12px 34px rgba(0, 0, 0, .5);
+}
+.ticket-area.two .loto-sheet { width: min(100%, 500px); }
+.paper-yellow { --paper: #f8d51c; --paper-d: #8f6c00; }
+.paper-red { --paper: #ee3d3d; --paper-d: #ab1219; }
+.paper-green { --paper: #35b96c; --paper-d: #126b35; }
+.paper-blue { --paper: #4291f6; --paper-d: #174fa8; }
+.paper-pink { --paper: #f37db1; --paper-d: #ad2866; }
+.paper-orange { --paper: #f8952c; --paper-d: #9c4b00; }
+.paper-purple { --paper: #a07be6; --paper-d: #55309f; }
+.ls-head, .ls-foot, .ls-band { background: var(--card); color: var(--paper-d); text-align: center; }
+.ls-head { font: 900 1.5rem/1.15 'Big Shoulders Display', 'Barlow', sans-serif; font-size: clamp(1rem, 6cqw, 2rem); letter-spacing: .16em; padding: .12em 0 .08em; }
+.ls-head span { font-size: .5em; vertical-align: .35em; }
+.ls-foot { font: 700 .75rem/1.6 'Barlow', sans-serif; font-size: clamp(.58rem, 2.9cqw, .95rem); letter-spacing: .2em; }
+.ls-band { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5em; padding: .22em .5em; }
+.ls-band i { font: italic 700 1rem/1.2 Georgia, 'Times New Roman', serif; font-size: clamp(.82rem, 4.1cqw, 1.35rem); }
+.ls-no { border: 1.5px solid var(--ink); background: #fff; color: var(--ink); font: 700 .7rem/1.3 'Barlow', sans-serif; font-size: clamp(.6rem, 2.7cqw, .9rem); padding: 0 .4em; }
+.ls-dots { font-size: clamp(.45rem, 2.2cqw, .75rem); letter-spacing: .25em; }
+.ls-block { display: grid; gap: 2px; padding: 2px; background: var(--ink); }
+.ls-row { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; }
+.ls-cell {
+  position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1.14; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: #fff; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: 900 1.7rem/1 'Big Shoulders Display', 'Barlow', 'Arial Narrow', sans-serif; font-size: clamp(1.05rem, 5.5vw, 2.7rem); font-size: 9.7cqw;
+  letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+}
+.ls-cell.blank { background: var(--paper); cursor: default; }
+@media (hover: hover) { button.ls-cell:hover { background: #fff7d6; } }
+button.ls-cell:focus-visible { outline: 3px solid #1a73e8; outline-offset: -3px; z-index: 2; }
+/* A number that was called and is not marked yet (shown where the screen knows the numbers). */
+.ls-cell.ready { box-shadow: inset 0 0 0 3px #ffb703; animation: ls-ready 1s ease-in-out infinite alternate; }
+@keyframes ls-ready { from { box-shadow: inset 0 0 0 3px #ffb703; } to { box-shadow: inset 0 0 0 3px rgba(255, 183, 3, .35); } }
+/* A marked number: a red ring drawn round it, so the figure stays readable. */
+.ls-cell.on::after {
+  content: ''; position: absolute; inset: 6% 7%; border-radius: 50%; border: 3px solid #d0142c; border-width: max(3px, .75cqw);
+  background: rgba(208, 20, 44, .13); animation: ls-stamp .22s ease-out;
+}
+@keyframes ls-stamp { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ls-cell.shake { animation: shake .35s; }
+.ls-row.wait { outline: 3px solid #ffb703; outline-offset: -1px; z-index: 1; }
+.ls-row.full { outline: 4px solid #1fbf5c; outline-offset: -1px; z-index: 1; }
+.ls-flag { position: absolute; right: -10px; top: -11px; z-index: 3; padding: 0 .5em; border-radius: 4px; background: #ffb703; color: #3a2500; font: 700 .72rem/1.5 'Barlow', sans-serif; transform: rotate(4deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .35); pointer-events: none; }
+.ls-flag.full { background: #1fbf5c; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .ls-cell.ready, .ls-cell.on::after { animation: none; } }
+@media (max-width: 600px) { .loto-sheet { padding: 6px; background-size: 7px 7px; } .ls-flag { right: -4px; } }
+
+/* Players who are one number away, and the winners: tinted chips that stay readable on the dark page. */
+.lp.hot { background: color-mix(in srgb, #ff8a3d 24%, var(--s2)); color: #ffdcc2; }
+.lp.won { background: color-mix(in srgb, #1fbf5c 26%, var(--s2)); color: #d9f8e4; }
+.lp.hot small, .lp.won small { color: inherit; }
+
+/* The result of a round, with the fair picture as on the other games' result cards. */
+.loto-win h2 { color: #fff4e6; font-size: clamp(2.6rem, 9vw, 4.2rem); }
+.loto-win.won h2 { color: var(--gold-l); font-size: clamp(3.4rem, 11vw, 5.4rem); }
+.loto-win .result-pic img { object-position: 50% 30%; }
+
+/* The player who listens: no number on the screen, only a reminder to listen. */
+.caller-box.listen .loto-ball.ear { color: #7d1023; }
+.caller-box.listen .loto-ball.ear .ico { width: 54%; height: 54%; }
+.caller-note { margin: .5rem 0 0; }
+.next-btn { font-size: 1.15rem; padding: .65em 1.2em; }
+.loto-note { max-width: 560px; margin: 0; padding: .55rem .8rem; border-left: 3px solid var(--gold); border-radius: 4px; background: rgba(227, 169, 60, .14); color: var(--gold-l); font-weight: 600; }

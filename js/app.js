@@ -177,7 +177,7 @@ function header(extra = '') {
       <button class="me-chip" data-act="settings" aria-label="${t('Cài đặt và hồ sơ', 'Settings and profile')}">${avatarHtml(profile.avatar)}<span class="me-name">${esc(nickname(profile))}</span>${flag(profile.country)}<span aria-hidden="true">⚙️</span></button>
     </div></header>`;
 }
-ACTIONS.sound = (el) => { sound.setMuted(!sound.muted); el.textContent = sound.muted ? '🔇' : '🔊'; if (!sound.muted) sound.pop(); };
+ACTIONS.sound = (el) => { sound.setMuted(!sound.muted); el.textContent = sound.muted ? '🔇' : '🔊'; if (!sound.muted) sound.pop(); document.dispatchEvent(new CustomEvent('gc:sound')); };
 
 // ---------- Lobby ----------
 // Game groups for the filter tabs above the cards.
@@ -967,7 +967,7 @@ ACTIONS.settings = () => {
     if (o === 'country') { profile.country = isCountry(e.target.value) ? e.target.value : null; saveProfile(profile); syncProfile(); draw(); return; }
     if (o === 'cute') store.set('gc.cute2', e.target.checked ? '1' : '0');
     if (o === 'calm') { store.set('gc.calm', e.target.checked ? '1' : '0'); document.documentElement.classList.toggle('calm', calm()); }
-    if (o === 'sound') sound.setMuted(!e.target.checked);
+    if (o === 'sound') { sound.setMuted(!e.target.checked); document.dispatchEvent(new CustomEvent('gc:sound')); }
   });
   dlg.addEventListener('cancel', () => { dlg.remove(); refresh(); });
   dlg.showModal();

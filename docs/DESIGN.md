@@ -108,3 +108,28 @@ paid plan. Moves are tiny broadcasts inside each room; the database is touched o
 - Quick match: two players enter a room only when both agreed (pairUp in js/net/club.js).
 - Bingo: numbers up to 99 (default) or 90 (the classic paper set).
 - A phone in landscape shows the whole board beside the buttons; bigger arrows in Mandarin Squares; clearer Gomoku grid.
+
+## 3.2 (2026-12-31): Lô tô on a paper sheet, a caller who reads aloud, fair music
+- The sheet: every player holds a paper sheet as sold in Vietnam for Tết, three tickets one above the other, nine columns
+  (1 to 9, 10 to 19, ... 80 to 90 or 99), five numbers in every row, 45 different numbers, empty squares in the colour of
+  the paper, tall heavy numerals, a New Year wish between the tickets. Seven paper colours. `sheetFor(seed, max)` in
+  js/games/loto.js; a full row anywhere on the sheet wins. The design is our own: no brand of a printed sheet is copied.
+- The caller: in a room only the caller's screen shows the number, and the caller reads it aloud (`secret` in the room
+  state, on for new rooms). The caller draws each number by hand ("Next number") or picks a clock speed, and may let
+  everyone see the numbers instead (between rounds). A listener sees no ball, no list of called numbers and no hints,
+  and is not told how close the others are; a mark is the player's own decision.
+- "Bingo!" in a room is checked on the caller's device against the numbers really called (`judgeClaim`). A wrong one is
+  refused, everyone is told, and that player waits 15 seconds, so nobody wins by pressing the button again and again.
+- Old and new versions in one room (the days after an update): every player says in the presence data which ticket
+  the screen can show (`f: 2` = paper sheet), and the caller judges each "Bingo!" on the ticket that player holds.
+  A room run by a caller on 3.1 has no `secret` and no `fmt` in its state: numbers for all, tickets of three rows.
+  A screen from before 3.2 that takes over a secret round shows the numbers and starts the clock, so the round goes on.
+- A player who left a room no longer keeps the caller's clock running in the background (`isHost` is false after leaving).
+- Music: an original fair tune made in the browser with WebAudio (js/ui/music.js, no audio file): a flute in a five-note
+  scale, a plucked string, wood block, shaker and drum, 32 bars. On for the solo game and for the caller, off at first
+  for players in a room (thirty phones in one classroom). It follows the speaker button of the header, gets softer
+  while the device reads a number, and stops when the page is hidden or the game is left.
+- Also: the result card of Lô tô uses the fair picture like the other games; chips of players who are one number away
+  stay readable on the dark page; four emoji that were left as pictures became line icons.
+- Tests: tests/folk.test.mjs (sheet), tests/loto-room.test.mjs (a room from start to Bingo on a pretend network),
+  tests/music.test.mjs (the tune on a pretend audio clock).

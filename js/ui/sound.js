@@ -8,6 +8,9 @@ function ctx() {
   return ac;
 }
 
+/** The one audio context of the site (the background music uses it too). */
+export const audioContext = () => ctx();
+
 function tone(freq, dur, { type = 'sine', vol = 0.15, delay = 0, slide = 0 } = {}) {
   const a = ctx();
   if (!a || muted) return;

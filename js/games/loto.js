@@ -3,8 +3,9 @@
 // players mark them on their ticket. The first to fill a whole row shouts "Kinh!" and wins.
 //
 // Tickets: 3 rows x 9 columns; every row has 5 numbers. Column 0 holds 1-9, columns 1-7 hold 10-19 ... 70-79,
-// column 8 holds 80 and up. Tickets and the calling order come from seeds, so anyone can check a "Kinh!":
-// the ticket of a player is ticketFor(roomSeed + playerKey), and the calls are drawOrder(roomSeed).
+// column 8 holds 80 and up. A player holds a paper sheet: three tickets one above the other (9 rows, 45
+// different numbers), as on the sheets sold for Tết. Sheets and the calling order come from seeds, so anyone
+// can check a "Kinh!": the sheet of a player is sheetFor(roomSeed + playerKey), and the calls are drawOrder(roomSeed).
 
 /** A small fast seeded random generator (mulberry32) from any string. */
 export function rng(seedText) {
@@ -46,6 +47,46 @@ export function ticketFor(seedText, max = 90) {
     return grid;
   }
   throw new Error('ticket');
+}
+
+/** Which five of the nine columns each of the three rows of a ticket uses; every column is used at least once. */
+function rowPattern(r) {
+  for (;;) {
+    const rows = [0, 1, 2].map(() => {
+      const cols = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+      for (let i = cols.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cols[i], cols[j]] = [cols[j], cols[i]]; }
+      return new Set(cols.slice(0, 5));
+    });
+    if ([0, 1, 2, 3, 4, 5, 6, 7, 8].every((c) => rows.some((row) => row.has(c)))) return rows;
+  }
+}
+
+/**
+ * A paper sheet: three tickets one above the other, 9 rows x 9 columns. Every row has five numbers and no
+ * number is on the sheet twice. A column never needs more than nine numbers (three in each ticket), and the
+ * smallest column (1-9) has nine, so the numbers cannot run out.
+ */
+export function sheetFor(seedText, max = 90) {
+  const r = rng(`sheet|${seedText}`);
+  const pools = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((c) => {
+    const [lo, hi] = colRange(c, max);
+    return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  });
+  const sheet = [];
+  for (let block = 0; block < 3; block++) {
+    const rows = rowPattern(r);
+    const grid = [new Array(9).fill(0), new Array(9).fill(0), new Array(9).fill(0)];
+    for (let c = 0; c < 9; c++) {
+      const need = rows.filter((row) => row.has(c)).length;
+      const picks = [];
+      for (let k = 0; k < need; k++) picks.push(pools[c].splice(Math.floor(r() * pools[c].length), 1)[0]);
+      picks.sort((a, b) => a - b);
+      let k = 0;
+      for (let row = 0; row < 3; row++) if (rows[row].has(c)) grid[row][c] = picks[k++];
+    }
+    sheet.push(...grid);
+  }
+  return sheet;
 }
 
 /** The order the caller draws 1..max for a round. */
@@ -101,10 +142,10 @@ const FUN_EN = {
   5: 'Five fingers, wave hello', 7: 'Seven colors of the rainbow', 8: 'Eight arms on an octopus', 9: 'Nine steps up the ladder',
   10: 'Ten out of ten, top of the class', 11: 'Legs eleven', 12: 'Twelve months in a year', 13: 'Lucky thirteen',
   15: 'Full moon fifteen, lanterns on parade', 20: 'Twenty, plenty', 21: 'Key of the door, twenty-one', 22: 'Two little ducks, twenty-two',
-  24: 'Twenty-four hours in a day', 30: 'Dirty thirty', 33: 'Thirty-three, slow and steady like a turtle', 44: 'Four by four, strong and steady',
+  24: 'Twenty-four hours in a day', 30: 'Thirty days in September', 33: 'Thirty-three, slow and steady like a turtle', 44: 'Four by four, strong and steady',
   49: 'Forty-nine, one more to go', 50: 'Halfway there, fifty', 55: 'Snakes alive, fifty-five', 60: 'Sixty seconds in a minute',
   66: 'Clickety-click, sixty-six', 68: 'Sixty-eight, luck is great', 77: 'Two walking sticks, seventy-seven', 80: 'Eighty, strong and mighty',
-  86: 'Eighty-six, magic tricks', 88: 'Two fat snowmen, eighty-eight', 99: 'Ninety-nine, end of the line',
+  86: 'Eighty-six, magic tricks', 88: 'Two round snowmen, eighty-eight', 99: 'Ninety-nine, end of the line',
 };
 const TAILS_EN = ['Who has it?', 'Check your ticket!', 'Anyone waiting for this one?', 'Quick, mark it!', 'What a number!'];
 

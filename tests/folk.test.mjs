@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { oanquan as g } from '../js/games/oanquan.js';
-import { ticketFor, drawOrder, fullRows, missing, numberWords, callLine } from '../js/games/loto.js';
+import { ticketFor, sheetFor, drawOrder, fullRows, missing, numberWords, callLine } from '../js/games/loto.js';
 
 const total = (s) => s.small.reduce((a, b) => a + b, 0) + s.big.filter(Boolean).length * 10 + s.score[0] + s.score[1];
 
@@ -89,4 +89,34 @@ test('loto up to 99: tickets and the draw use every number', () => {
     assert.equal(new Set(tk.flat().filter(Boolean)).size, 15);
   }
   assert.ok(seen > 50);
+});
+
+test('loto sheet: three tickets, 45 different numbers, five in every row, each column in its own tens', () => {
+  for (const max of [90, 99]) {
+    for (let k = 0; k < 400; k++) {
+      const sheet = sheetFor(`s${k}`, max);
+      assert.equal(sheet.length, 9);
+      const all = sheet.flat().filter(Boolean);
+      assert.equal(all.length, 45);
+      assert.equal(new Set(all).size, 45);
+      for (const row of sheet) {
+        assert.equal(row.length, 9);
+        assert.equal(row.filter(Boolean).length, 5);
+        row.forEach((n, c) => { if (n) assert.ok(c === 0 ? n >= 1 && n <= 9 : c === 8 ? n >= 80 && n <= max : n >= c * 10 && n <= c * 10 + 9, `${n} in column ${c}`); });
+      }
+      // In each of the three tickets every column has a number, as on the paper sheets.
+      for (let b = 0; b < 3; b++) for (let c = 0; c < 9; c++) assert.ok(sheet.slice(b * 3, b * 3 + 3).some((row) => row[c]), `ticket ${b} column ${c}`);
+    }
+  }
+  // The same seed gives the same sheet to everyone in the room; another player gets another sheet.
+  assert.deepEqual(sheetFor('room|anna', 90), sheetFor('room|anna', 90));
+  assert.notDeepEqual(sheetFor('room|anna', 90), sheetFor('room|ben', 90));
+});
+
+test('loto sheet: a full row anywhere on the sheet is a win', () => {
+  const sheet = sheetFor('win', 90);
+  const row7 = sheet[7].filter(Boolean);
+  assert.deepEqual(fullRows(sheet, row7), [7]);
+  assert.deepEqual(fullRows(sheet, row7.slice(1)), []);
+  assert.equal(missing(sheet, row7.slice(1))[7], 1);
 });

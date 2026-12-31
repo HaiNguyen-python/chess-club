@@ -53,6 +53,13 @@ const P = {
   halfdot: '<circle cx="12" cy="12" r="7"/><path d="M12 5a7 7 0 0 1 0 14z" fill="currentColor"/>',
   ring: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>',
   lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  ear: '<path d="M7 9.2a5 5 0 0 1 10 0c0 3-2.4 3.7-3.1 5.7-.6 1.8-.7 4.6-3.3 4.6a2.6 2.6 0 0 1-2.6-2.6"/><path d="M9.9 9.5a2.1 2.1 0 0 1 4.2.4c0 1.3-1.4 1.5-1.9 2.5"/>',
+  eyeoff: '<path d="M3.5 3.5l17 17"/><path d="M10.4 5.7c.5-.1 1-.2 1.6-.2 6.4 0 10 6.5 10 6.5a17 17 0 0 1-2.9 3.6M6.4 7.4A16.5 16.5 0 0 0 2 12s3.6 6.5 10 6.5c1.5 0 2.9-.4 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  music: '<path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>',
+  grid: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/>',
+  link: '<path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+  flame: '<path d="M12 21c-3.6 0-6-2.5-6-5.8 0-2.6 1.7-4.1 2.9-5.8.9-1.3 1.4-2.7 1.3-4.4 2.9 1.3 4.3 3.6 4.2 6 .9-.3 1.5-1 1.8-1.9C17.5 10.8 18 12.9 18 15.2c0 3.3-2.4 5.8-6 5.8z"/>',
 };
 
 export function icon(name, cls = '') {
@@ -76,6 +83,8 @@ const MAP = {
   '👫': ['users'], '💸': ['tag'], '🎟️': ['ticket'], '🎟': ['ticket'], '🎁': ['gift'], '🏠': ['home'], '🎱': ['ball'],
   '↩️': ['undo'], '↩': ['undo'], '🔄': ['flip'], '🪨': ['stone'], '▶': ['play'], '▶️': ['play'], '🙂': ['smile'], '🏳️': ['flag'],
   '💪': ['muscle'], '✕': ['x'], '●': ['dot'], '◐': ['halfdot'], '◎': ['ring'], '🔒': ['lock'], '➕': ['plus'],
+  '👂': ['ear'], '🙈': ['eyeoff'], '🎵': ['music'], '🎤': ['mic'],
+  '🔢': ['grid'], '🔗': ['link'], '🔈': ['volume'], '🔥': ['flame', 'gold'],
 };
 const PIECES = { '♔': 'K', '♕': 'Q', '♖': 'R', '♗': 'B', '♘': 'N', '♙': 'P', '♚': 'k', '♛': 'q', '♜': 'r', '♝': 'b', '♞': 'n', '♟': 'p' };
 const keys = [...Object.keys(MAP), ...Object.keys(PIECES)].sort((a, b) => b.length - a.length)
